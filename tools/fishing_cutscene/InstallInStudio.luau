@@ -288,21 +288,21 @@ RarityTiersConfig.TIERS = {
 		DefaultFishId = "RareAnglerfish",
 		Lighting = {
 			ClockTime = 16.4,
-			Brightness = 2.65,
+			Brightness = 2.45,
 			Ambient = Color3.fromRGB(88, 104, 196),
 			OutdoorAmbient = Color3.fromRGB(98, 128, 225),
 			ColorShiftTop = Color3.fromRGB(190, 175, 255),
-			BloomIntensity = 0.68,
-			BloomSize = 23,
-			BloomThreshold = 1.05,
-			Saturation = 0.20,
-			Contrast = 0.09,
+			BloomIntensity = 0.30,
+			BloomSize = 16,
+			BloomThreshold = 1.45,
+			Saturation = 0.18,
+			Contrast = 0.08,
 			TintColor = Color3.fromRGB(242, 236, 255),
-			AtmosphereDensity = 0.30,
-			AtmosphereHaze = 0.85,
+			AtmosphereDensity = 0.28,
+			AtmosphereHaze = 0.70,
 			AtmosphereColor = Color3.fromRGB(62, 132, 255),
 			AtmosphereDecay = Color3.fromRGB(26, 102, 255), -- #1A66FF royal-cobalt
-			AtmosphereGlare = 0.40,
+			AtmosphereGlare = 0.25,
 		},
 	},
 
@@ -342,22 +342,22 @@ RarityTiersConfig.TIERS = {
 		AudioBasePitch = 1.32,
 		DefaultFishId = "EpicSwordfish",
 		Lighting = {
-			ClockTime = 17.1,
-			Brightness = 2.95,
-			Ambient = Color3.fromRGB(122, 118, 182),
-			OutdoorAmbient = Color3.fromRGB(150, 148, 210),
-			ColorShiftTop = Color3.fromRGB(255, 224, 138),
-			BloomIntensity = 0.85,
-			BloomSize = 25,
-			BloomThreshold = 0.96,
-			Saturation = 0.25,
-			Contrast = 0.12,
-			TintColor = Color3.fromRGB(255, 248, 232),
-			AtmosphereDensity = 0.32,
-			AtmosphereHaze = 1.05,
+			ClockTime = 16.8,
+			Brightness = 2.50,
+			Ambient = Color3.fromRGB(115, 118, 178),
+			OutdoorAmbient = Color3.fromRGB(140, 145, 204),
+			ColorShiftTop = Color3.fromRGB(255, 224, 148),
+			BloomIntensity = 0.32,
+			BloomSize = 16,
+			BloomThreshold = 1.48,
+			Saturation = 0.20,
+			Contrast = 0.10,
+			TintColor = Color3.fromRGB(255, 248, 236),
+			AtmosphereDensity = 0.28,
+			AtmosphereHaze = 0.75,
 			AtmosphereColor = Color3.fromRGB(88, 162, 255),
 			AtmosphereDecay = Color3.fromRGB(48, 116, 255),
-			AtmosphereGlare = 0.65,
+			AtmosphereGlare = 0.28,
 		},
 	},
 
@@ -397,22 +397,22 @@ RarityTiersConfig.TIERS = {
 		AudioBasePitch = 1.48,
 		DefaultFishId = "LegendaryManta",
 		Lighting = {
-			ClockTime = 17.4,
-			Brightness = 3.25,
-			Ambient = Color3.fromRGB(132, 116, 176),
-			OutdoorAmbient = Color3.fromRGB(172, 146, 205),
-			ColorShiftTop = Color3.fromRGB(255, 208, 108),
-			BloomIntensity = 0.98,
-			BloomSize = 27,
-			BloomThreshold = 0.88,
-			Saturation = 0.28,
-			Contrast = 0.14,
-			TintColor = Color3.fromRGB(255, 244, 224),
-			AtmosphereDensity = 0.34,
-			AtmosphereHaze = 1.15,
+			ClockTime = 17.2,
+			Brightness = 2.55,
+			Ambient = Color3.fromRGB(125, 114, 172),
+			OutdoorAmbient = Color3.fromRGB(160, 142, 198),
+			ColorShiftTop = Color3.fromRGB(255, 212, 128),
+			BloomIntensity = 0.35,
+			BloomSize = 17,
+			BloomThreshold = 1.48,
+			Saturation = 0.22,
+			Contrast = 0.10,
+			TintColor = Color3.fromRGB(255, 246, 230),
+			AtmosphereDensity = 0.30,
+			AtmosphereHaze = 0.80,
 			AtmosphereColor = Color3.fromRGB(96, 168, 255),
 			AtmosphereDecay = Color3.fromRGB(36, 98, 242),
-			AtmosphereGlare = 0.85,
+			AtmosphereGlare = 0.30,
 		},
 	},
 
@@ -453,21 +453,21 @@ RarityTiersConfig.TIERS = {
 		DefaultFishId = "CelestialKoi",
 		Lighting = {
 			ClockTime = 13.4,
-			Brightness = 2.65,
-			Ambient = Color3.fromRGB(132, 162, 208),
-			OutdoorAmbient = Color3.fromRGB(152, 188, 228),
-			ColorShiftTop = Color3.fromRGB(255, 240, 190),
-			BloomIntensity = 0.46,
-			BloomSize = 18,
-			BloomThreshold = 1.28,
-			Saturation = 0.22,
+			Brightness = 2.45,
+			Ambient = Color3.fromRGB(128, 158, 202),
+			OutdoorAmbient = Color3.fromRGB(148, 184, 224),
+			ColorShiftTop = Color3.fromRGB(255, 240, 195),
+			BloomIntensity = 0.34,
+			BloomSize = 16,
+			BloomThreshold = 1.50,
+			Saturation = 0.20,
 			Contrast = 0.10,
-			TintColor = Color3.fromRGB(255, 252, 244),
+			TintColor = Color3.fromRGB(255, 252, 246),
 			AtmosphereDensity = 0.20,
-			AtmosphereHaze = 0.32,
+			AtmosphereHaze = 0.30,
 			AtmosphereColor = Color3.fromRGB(110, 204, 255),
 			AtmosphereDecay = Color3.fromRGB(18, 140, 255),
-			AtmosphereGlare = 0.35,
+			AtmosphereGlare = 0.25,
 		},
 	},
 } :: { RarityTier }
@@ -564,7 +564,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T1_CommonMinnow",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 2.8,
+		HoverOffsetY = 3.8,
 		RevealYawOffsetDeg = -90,
 		WeightRangeKg = { 0.4, 1.8 },
 		SwimSpeed = 5.5,
@@ -581,7 +581,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T2_UncommonBass",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 3.2,
+		HoverOffsetY = 4.2,
 		RevealYawOffsetDeg = -90,
 		WeightRangeKg = { 3.2, 8.5 },
 		SwimSpeed = 4.8,
@@ -598,7 +598,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T3_RareAnglerfish",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 3.5,
+		HoverOffsetY = 4.8,
 		RevealYawOffsetDeg = -80,
 		WeightRangeKg = { 18.0, 42.5 },
 		SwimSpeed = 4.2,
@@ -615,7 +615,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T4_EpicSwordfish",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 3.9,
+		HoverOffsetY = 5.5,
 		RevealYawOffsetDeg = -85,
 		WeightRangeKg = { 78.0, 165.0 },
 		SwimSpeed = 3.8,
@@ -632,7 +632,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T5_LegendaryManta",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 4.8,
+		HoverOffsetY = 5.8,
 		RevealYawOffsetDeg = 0,
 		WeightRangeKg = { 210.0, 340.0 },
 		SwimSpeed = 3.1,
@@ -649,7 +649,7 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T6_CelestialKoi",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.08,
-		HoverOffsetY = 5.0,
+		HoverOffsetY = 6.0,
 		RevealYawOffsetDeg = -82,
 		WeightRangeKg = { 420.0, 580.0 },
 		SwimSpeed = 2.6,
@@ -2936,12 +2936,12 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 		ray.Parent = speedFrame
 	end
 
-	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (Phases 1 -> 6, cleanly below top bar!)
+	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (TOP-anchored at Y=0.075 so NEVER clipped!)
 	local counterBox = Instance.new("Frame")
 	counterBox.Name = "EscalatingCounter"
 	counterBox.Size = UDim2.fromScale(0.68, 0.115)
-	counterBox.Position = UDim2.fromScale(0.5, 0.16)
-	counterBox.AnchorPoint = Vector2.new(0.5, 0.5)
+	counterBox.Position = UDim2.fromScale(0.5, 0.075)
+	counterBox.AnchorPoint = Vector2.new(0.5, 0)
 	counterBox.BackgroundTransparency = 1
 	counterBox.Visible = false
 	counterBox.ZIndex = 12
@@ -2987,12 +2987,12 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 	oddsGrad.Parent = oddsLabel
 	local oddsStroke = makeStroke(oddsLabel, Color3.fromRGB(18, 36, 18), 5.0)
 
-	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (never clipped at top edge!)
+	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (TOP-anchored at Y=0.065 so NEVER clipped!)
 	local revealStack = Instance.new("Frame")
 	revealStack.Name = "CelestialRevealBanner"
-	revealStack.Size = UDim2.fromScale(0.84, 0.27)
-	revealStack.Position = UDim2.fromScale(0.5, 0.22)
-	revealStack.AnchorPoint = Vector2.new(0.5, 0.5)
+	revealStack.Size = UDim2.fromScale(0.84, 0.25)
+	revealStack.Position = UDim2.fromScale(0.5, 0.065)
+	revealStack.AnchorPoint = Vector2.new(0.5, 0)
 	revealStack.BackgroundTransparency = 1
 	revealStack.Visible = false
 	revealStack.ZIndex = 18
@@ -3502,8 +3502,8 @@ function VFXDirector._spawnVortexRibbons(self: VFXDirectorImpl, colorA: Color3, 
 	for i = 1, 3 do
 		local ang0 = (i / 3) * math.pi * 2
 		local ang1 = ang0 + math.rad(135)
-		local rBot = 5.2
-		local rTop = 3.2
+		local rBot = 6.6
+		local rTop = 5.0
 
 		local a0 = Instance.new("Attachment")
 		a0.Name = `VBot_{i}`
@@ -3528,17 +3528,17 @@ function VFXDirector._spawnVortexRibbons(self: VFXDirectorImpl, colorA: Color3, 
 		})
 		beam.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.22, 0.58),
-			NumberSequenceKeypoint.new(0.75, 0.64),
+			NumberSequenceKeypoint.new(0.22, 0.72),
+			NumberSequenceKeypoint.new(0.75, 0.78),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		beam.Width0 = 1.15
-		beam.Width1 = 0.28
+		beam.Width0 = 0.85
+		beam.Width1 = 0.22
 		beam.CurveSize0 = 4.2
 		beam.CurveSize1 = -4.2
 		beam.Segments = 18
 		beam.FaceCamera = true
-		beam.LightEmission = 0.80
+		beam.LightEmission = 0.65
 		beam.LightInfluence = 0
 		beam.Parent = pivot
 		table.insert(beams, beam)
@@ -3641,10 +3641,11 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	em.Drag = 2.4
 	em.Rate = 22
 	em.SpreadAngle = Vector2.new(14, 14)
-	em.LightEmission = 0.85
+	em.LightEmission = 0.65
 	em.LightInfluence = 0
+	em.ZOffset = -3.0
 	em.Shape = Enum.ParticleEmitterShape.Disc
-	em.ShapePartial = 0.78
+	em.ShapePartial = 0.85
 	em.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 	em.Parent = lightHost
 
@@ -3653,15 +3654,15 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	darkEm.Name = "DarkContrastMotes"
 	darkEm.Color = ColorSequence.new(Color3.fromRGB(16, 6, 36), Color3.fromRGB(48, 12, 86))
 	darkEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.18),
-		NumberSequenceKeypoint.new(0.45, 0.32),
+		NumberSequenceKeypoint.new(0, 0.14),
+		NumberSequenceKeypoint.new(0.45, 0.24),
 		NumberSequenceKeypoint.new(1, 0),
 	})
 	darkEm.Squash = NumberSequence.new(1.1)
 	darkEm.Orientation = Enum.ParticleOrientation.VelocityParallel
 	darkEm.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.9),
-		NumberSequenceKeypoint.new(0.25, 0.25),
+		NumberSequenceKeypoint.new(0.25, 0.30),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	darkEm.Lifetime = NumberRange.new(0.55, 1.0)
@@ -3671,64 +3672,67 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	darkEm.SpreadAngle = Vector2.new(22, 22)
 	darkEm.LightEmission = 0
 	darkEm.LightInfluence = 0
+	darkEm.ZOffset = -2.8
 	darkEm.Shape = Enum.ParticleEmitterShape.Disc
-	darkEm.ShapePartial = 0.72
+	darkEm.ShapePartial = 0.82
 	darkEm.Parent = lightHost
 
-	-- Layer C: One-shot radial star-glint & spark burst emitter (triggered via :Emit() on strikes & reveal)
+	-- Layer C: One-shot radial star-glint & spark burst emitter (ZOffset = -3.2 so NEVER covers fish!)
 	local burstEm = Instance.new("ParticleEmitter")
 	burstEm.Name = "ImpactSparkBurst"
 	burstEm.Color = ColorSequence.new(Color3.fromRGB(255, 255, 240), Color3.fromRGB(255, 215, 72))
 	burstEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.38),
-		NumberSequenceKeypoint.new(0.35, 0.24),
+		NumberSequenceKeypoint.new(0, 0.22),
+		NumberSequenceKeypoint.new(0.35, 0.14),
 		NumberSequenceKeypoint.new(1, 0),
 	})
 	burstEm.Squash = NumberSequence.new(0.85)
 	burstEm.Orientation = Enum.ParticleOrientation.VelocityParallel
 	burstEm.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.05),
-		NumberSequenceKeypoint.new(0.75, 0.3),
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(0.75, 0.45),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	burstEm.Lifetime = NumberRange.new(0.45, 0.95)
-	burstEm.Speed = NumberRange.new(14, 28)
+	burstEm.Lifetime = NumberRange.new(0.40, 0.85)
+	burstEm.Speed = NumberRange.new(16, 30)
 	burstEm.Drag = 4.2
 	burstEm.Acceleration = Vector3.new(0, -14, 0)
 	burstEm.SpreadAngle = Vector2.new(75, 75)
 	burstEm.Rate = 0
-	burstEm.LightEmission = 0.9
+	burstEm.LightEmission = 0.65
 	burstEm.LightInfluence = 0
+	burstEm.ZOffset = -3.2
 	burstEm.Parent = lightHost
 
-	-- Layer D: Turquoise & white foam water spray burst (Phase 7 eruption out of 3D WaterSplashCrown!)
+	-- Layer D: Crisp turquoise droplet spray (LightEmission=0, ZOffset=-3.5 so ZERO white cloud over fish!)
 	local sprayEm = Instance.new("ParticleEmitter")
 	sprayEm.Name = "WaterFoamSpray"
 	sprayEm.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 252, 255)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(72, 224, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 152, 235)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(165, 242, 255)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(52, 206, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 136, 224)),
 	})
 	sprayEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.42),
-		NumberSequenceKeypoint.new(0.45, 0.65),
-		NumberSequenceKeypoint.new(1, 0.08),
+		NumberSequenceKeypoint.new(0, 0.14),
+		NumberSequenceKeypoint.new(0.45, 0.22),
+		NumberSequenceKeypoint.new(1, 0.04),
 	})
 	sprayEm.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.15),
-		NumberSequenceKeypoint.new(0.65, 0.38),
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(0.65, 0.55),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	sprayEm.Lifetime = NumberRange.new(0.75, 1.35)
+	sprayEm.Lifetime = NumberRange.new(0.65, 1.15)
 	sprayEm.Speed = NumberRange.new(14, 24)
 	sprayEm.Drag = 1.6
-	sprayEm.Acceleration = Vector3.new(0, -28, 0)
-	sprayEm.SpreadAngle = Vector2.new(58, 58)
+	sprayEm.Acceleration = Vector3.new(0, -30, 0)
+	sprayEm.SpreadAngle = Vector2.new(64, 64)
 	sprayEm.Rate = 0
-	sprayEm.LightEmission = 0.22
-	sprayEm.LightInfluence = 0.55
+	sprayEm.LightEmission = 0
+	sprayEm.LightInfluence = 0.85
+	sprayEm.ZOffset = -3.5
 	sprayEm.Shape = Enum.ParticleEmitterShape.Disc
-	sprayEm.ShapePartial = 0.65
+	sprayEm.ShapePartial = 0.85
 	sprayEm.Parent = lightHost
 
 	lightHost.Parent = self._container
@@ -4130,14 +4134,14 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 		end
 	end)
 
-	-- 2. Burst turquoise/foam water spray + 3D ballistic droplets + golden star burst + double shockwaves!
-	self:_spawnSplashDropletsBurst(30)
+	-- 2. Burst crisp droplets + modest non-blocking spark burst + double shockwaves!
+	self:_spawnSplashDropletsBurst(24)
 	if self._waterSprayEmitter then
-		self._waterSprayEmitter:Emit(48)
+		self._waterSprayEmitter:Emit(16)
 	end
 	if self._burstSparkEmitter then
 		self._burstSparkEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 252, 215), tier.RimOutlineColor)
-		self._burstSparkEmitter:Emit(52)
+		self._burstSparkEmitter:Emit(20)
 	end
 	self:SpawnShockwave(Color3.fromRGB(255, 240, 120), 4.6, 0.65)
 	self:SpawnShockwave(Color3.fromRGB(255, 51, 238), 3.6, 0.58)
@@ -4148,9 +4152,12 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 		self:SpawnLightningStrike(Color3.fromRGB(255, 245, 138), 2, 5.5)
 	end
 
-	-- 4. Gently widen spiral ribbons into a celebratory golden-magenta halo!
-	self:_spawnVortexRibbons(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255))
-	self:_recolorVortex(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255), 0.72)
+	-- 4. Clear spiral vortex beams on reveal so NOTHING crosses in front of the hero fish!
+	if self._vortexModel and self._vortexModel.Parent then
+		self._vortexModel:Destroy()
+		self._vortexModel = nil
+		table.clear(self._vortexBeams)
+	end
 
 	-- 5. Neon Magenta-Violet Puddle + Sleek Perimeter Orbs with Comet Trails + Golden Sparkles!
 	self._puddleScaleTarget = tier.PuddleScale
@@ -4171,7 +4178,7 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 224, 78)),
 			ColorSequenceKeypoint.new(1, Color3.fromRGB(212, 48, 255)),
 		})
-		self._ambientEmitter.Rate = 34
+		self._ambientEmitter.Rate = 22
 		self._ambientEmitter.Speed = NumberRange.new(8, 16)
 	end
 	if self._darkMoteEmitter then
@@ -4179,12 +4186,12 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 	end
 	if self._puddleLight then
 		self._puddleLight.Color = Color3.fromRGB(255, 212, 145)
-		self._puddleLight.Brightness = 2.4
-		self._puddleLight.Range = 28
+		self._puddleLight.Brightness = 1.35
+		self._puddleLight.Range = 22
 	end
 	if self._rimKeyLight then
 		self._rimKeyLight.Color = Color3.fromRGB(255, 236, 178)
-		self._rimKeyLight.Brightness = 2.1
+		self._rimKeyLight.Brightness = 1.4
 	end
 end
 

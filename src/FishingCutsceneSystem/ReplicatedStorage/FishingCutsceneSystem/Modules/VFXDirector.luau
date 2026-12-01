@@ -141,8 +141,8 @@ function VFXDirector._spawnVortexRibbons(self: VFXDirectorImpl, colorA: Color3, 
 	for i = 1, 3 do
 		local ang0 = (i / 3) * math.pi * 2
 		local ang1 = ang0 + math.rad(135)
-		local rBot = 5.2
-		local rTop = 3.2
+		local rBot = 6.6
+		local rTop = 5.0
 
 		local a0 = Instance.new("Attachment")
 		a0.Name = `VBot_{i}`
@@ -167,17 +167,17 @@ function VFXDirector._spawnVortexRibbons(self: VFXDirectorImpl, colorA: Color3, 
 		})
 		beam.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.22, 0.58),
-			NumberSequenceKeypoint.new(0.75, 0.64),
+			NumberSequenceKeypoint.new(0.22, 0.72),
+			NumberSequenceKeypoint.new(0.75, 0.78),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		beam.Width0 = 1.15
-		beam.Width1 = 0.28
+		beam.Width0 = 0.85
+		beam.Width1 = 0.22
 		beam.CurveSize0 = 4.2
 		beam.CurveSize1 = -4.2
 		beam.Segments = 18
 		beam.FaceCamera = true
-		beam.LightEmission = 0.80
+		beam.LightEmission = 0.65
 		beam.LightInfluence = 0
 		beam.Parent = pivot
 		table.insert(beams, beam)
@@ -280,10 +280,11 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	em.Drag = 2.4
 	em.Rate = 22
 	em.SpreadAngle = Vector2.new(14, 14)
-	em.LightEmission = 0.85
+	em.LightEmission = 0.65
 	em.LightInfluence = 0
+	em.ZOffset = -3.0
 	em.Shape = Enum.ParticleEmitterShape.Disc
-	em.ShapePartial = 0.78
+	em.ShapePartial = 0.85
 	em.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 	em.Parent = lightHost
 
@@ -292,15 +293,15 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	darkEm.Name = "DarkContrastMotes"
 	darkEm.Color = ColorSequence.new(Color3.fromRGB(16, 6, 36), Color3.fromRGB(48, 12, 86))
 	darkEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.18),
-		NumberSequenceKeypoint.new(0.45, 0.32),
+		NumberSequenceKeypoint.new(0, 0.14),
+		NumberSequenceKeypoint.new(0.45, 0.24),
 		NumberSequenceKeypoint.new(1, 0),
 	})
 	darkEm.Squash = NumberSequence.new(1.1)
 	darkEm.Orientation = Enum.ParticleOrientation.VelocityParallel
 	darkEm.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.9),
-		NumberSequenceKeypoint.new(0.25, 0.25),
+		NumberSequenceKeypoint.new(0.25, 0.30),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	darkEm.Lifetime = NumberRange.new(0.55, 1.0)
@@ -310,64 +311,67 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	darkEm.SpreadAngle = Vector2.new(22, 22)
 	darkEm.LightEmission = 0
 	darkEm.LightInfluence = 0
+	darkEm.ZOffset = -2.8
 	darkEm.Shape = Enum.ParticleEmitterShape.Disc
-	darkEm.ShapePartial = 0.72
+	darkEm.ShapePartial = 0.82
 	darkEm.Parent = lightHost
 
-	-- Layer C: One-shot radial star-glint & spark burst emitter (triggered via :Emit() on strikes & reveal)
+	-- Layer C: One-shot radial star-glint & spark burst emitter (ZOffset = -3.2 so NEVER covers fish!)
 	local burstEm = Instance.new("ParticleEmitter")
 	burstEm.Name = "ImpactSparkBurst"
 	burstEm.Color = ColorSequence.new(Color3.fromRGB(255, 255, 240), Color3.fromRGB(255, 215, 72))
 	burstEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.38),
-		NumberSequenceKeypoint.new(0.35, 0.24),
+		NumberSequenceKeypoint.new(0, 0.22),
+		NumberSequenceKeypoint.new(0.35, 0.14),
 		NumberSequenceKeypoint.new(1, 0),
 	})
 	burstEm.Squash = NumberSequence.new(0.85)
 	burstEm.Orientation = Enum.ParticleOrientation.VelocityParallel
 	burstEm.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.05),
-		NumberSequenceKeypoint.new(0.75, 0.3),
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(0.75, 0.45),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	burstEm.Lifetime = NumberRange.new(0.45, 0.95)
-	burstEm.Speed = NumberRange.new(14, 28)
+	burstEm.Lifetime = NumberRange.new(0.40, 0.85)
+	burstEm.Speed = NumberRange.new(16, 30)
 	burstEm.Drag = 4.2
 	burstEm.Acceleration = Vector3.new(0, -14, 0)
 	burstEm.SpreadAngle = Vector2.new(75, 75)
 	burstEm.Rate = 0
-	burstEm.LightEmission = 0.9
+	burstEm.LightEmission = 0.65
 	burstEm.LightInfluence = 0
+	burstEm.ZOffset = -3.2
 	burstEm.Parent = lightHost
 
-	-- Layer D: Turquoise & white foam water spray burst (Phase 7 eruption out of 3D WaterSplashCrown!)
+	-- Layer D: Crisp turquoise droplet spray (LightEmission=0, ZOffset=-3.5 so ZERO white cloud over fish!)
 	local sprayEm = Instance.new("ParticleEmitter")
 	sprayEm.Name = "WaterFoamSpray"
 	sprayEm.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 252, 255)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(72, 224, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 152, 235)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(165, 242, 255)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(52, 206, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 136, 224)),
 	})
 	sprayEm.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.42),
-		NumberSequenceKeypoint.new(0.45, 0.65),
-		NumberSequenceKeypoint.new(1, 0.08),
+		NumberSequenceKeypoint.new(0, 0.14),
+		NumberSequenceKeypoint.new(0.45, 0.22),
+		NumberSequenceKeypoint.new(1, 0.04),
 	})
 	sprayEm.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.15),
-		NumberSequenceKeypoint.new(0.65, 0.38),
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(0.65, 0.55),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	sprayEm.Lifetime = NumberRange.new(0.75, 1.35)
+	sprayEm.Lifetime = NumberRange.new(0.65, 1.15)
 	sprayEm.Speed = NumberRange.new(14, 24)
 	sprayEm.Drag = 1.6
-	sprayEm.Acceleration = Vector3.new(0, -28, 0)
-	sprayEm.SpreadAngle = Vector2.new(58, 58)
+	sprayEm.Acceleration = Vector3.new(0, -30, 0)
+	sprayEm.SpreadAngle = Vector2.new(64, 64)
 	sprayEm.Rate = 0
-	sprayEm.LightEmission = 0.22
-	sprayEm.LightInfluence = 0.55
+	sprayEm.LightEmission = 0
+	sprayEm.LightInfluence = 0.85
+	sprayEm.ZOffset = -3.5
 	sprayEm.Shape = Enum.ParticleEmitterShape.Disc
-	sprayEm.ShapePartial = 0.65
+	sprayEm.ShapePartial = 0.85
 	sprayEm.Parent = lightHost
 
 	lightHost.Parent = self._container
@@ -769,14 +773,14 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 		end
 	end)
 
-	-- 2. Burst turquoise/foam water spray + 3D ballistic droplets + golden star burst + double shockwaves!
-	self:_spawnSplashDropletsBurst(30)
+	-- 2. Burst crisp droplets + modest non-blocking spark burst + double shockwaves!
+	self:_spawnSplashDropletsBurst(24)
 	if self._waterSprayEmitter then
-		self._waterSprayEmitter:Emit(48)
+		self._waterSprayEmitter:Emit(16)
 	end
 	if self._burstSparkEmitter then
 		self._burstSparkEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 252, 215), tier.RimOutlineColor)
-		self._burstSparkEmitter:Emit(52)
+		self._burstSparkEmitter:Emit(20)
 	end
 	self:SpawnShockwave(Color3.fromRGB(255, 240, 120), 4.6, 0.65)
 	self:SpawnShockwave(Color3.fromRGB(255, 51, 238), 3.6, 0.58)
@@ -787,9 +791,12 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 		self:SpawnLightningStrike(Color3.fromRGB(255, 245, 138), 2, 5.5)
 	end
 
-	-- 4. Gently widen spiral ribbons into a celebratory golden-magenta halo!
-	self:_spawnVortexRibbons(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255))
-	self:_recolorVortex(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255), 0.72)
+	-- 4. Clear spiral vortex beams on reveal so NOTHING crosses in front of the hero fish!
+	if self._vortexModel and self._vortexModel.Parent then
+		self._vortexModel:Destroy()
+		self._vortexModel = nil
+		table.clear(self._vortexBeams)
+	end
 
 	-- 5. Neon Magenta-Violet Puddle + Sleek Perimeter Orbs with Comet Trails + Golden Sparkles!
 	self._puddleScaleTarget = tier.PuddleScale
@@ -810,7 +817,7 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 224, 78)),
 			ColorSequenceKeypoint.new(1, Color3.fromRGB(212, 48, 255)),
 		})
-		self._ambientEmitter.Rate = 34
+		self._ambientEmitter.Rate = 22
 		self._ambientEmitter.Speed = NumberRange.new(8, 16)
 	end
 	if self._darkMoteEmitter then
@@ -818,12 +825,12 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 	end
 	if self._puddleLight then
 		self._puddleLight.Color = Color3.fromRGB(255, 212, 145)
-		self._puddleLight.Brightness = 2.4
-		self._puddleLight.Range = 28
+		self._puddleLight.Brightness = 1.35
+		self._puddleLight.Range = 22
 	end
 	if self._rimKeyLight then
 		self._rimKeyLight.Color = Color3.fromRGB(255, 236, 178)
-		self._rimKeyLight.Brightness = 2.1
+		self._rimKeyLight.Brightness = 1.4
 	end
 end
 
