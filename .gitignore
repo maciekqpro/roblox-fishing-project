@@ -1,5 +1,6 @@
 # Heavy 3D / Render / Binary assets (kept locally, excluded from Git)
 renders/
+exports/
 blender_exports/
 assets/models/
 *.blend

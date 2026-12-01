@@ -112,4 +112,11 @@
   - `renders/phase6_final_polish/02_polish_village_docks.png`
   - `renders/phase6_final_polish/03_polish_waterfall_effects.png`
 
+---
+
+## Phase 7: AAA Master Overhaul, Living World VFX (`08_WORLD_ENVIRONMENTAL_VFX`) & 8-Chunk Baked Roblox GLB Export
+- **Builder & Export Scripts:** `tools/fishing_map_builder/phase7_aaa_master_overhaul.py` & `tools/fishing_map_builder/export_roblox_glb_chunks.py` (`686` objects, `0` N-gons, `0` boats/campfires/tents/3D grass carpet).
+- **6 High-Res Verification Renders (`1920×1080`, `renders/phase_aaa_overhaul/`):** `01_hero_overview_34.png`, `02_village_fishshop_vfx.png`, `03_player_pov_meadow_lake.png`, `04_waterfall_mist_ruins.png`, `05_secret_cave_interior.png`, `06_topdown_layout_check.png`.
+- **8 Baked Roblox `.glb` Chunks (`exports/roblox_glb/`, every mesh `<= 20,000` tris):** `01_Terrain_Studs.glb` (4 seamless quadrants × `18,432` tris + packed 2K Stud BaseColor & Normal maps), `02_Cliffs_Mountains_Stairs.glb`, `03_Water_Waterfall_Foam.glb`, `04_Secret_Waterfall_Cave.glb`, `05_Village_FishShop_Cottages.glb`, `06_Docks_Bridge_Ruins_Fences.glb`, `07_Trees_Foliage_Flora.glb`, `08_Props_Lanterns_Clouds_VFXMeshes.glb`.
+
 Back to [[00_PROJECT_HUB]]
