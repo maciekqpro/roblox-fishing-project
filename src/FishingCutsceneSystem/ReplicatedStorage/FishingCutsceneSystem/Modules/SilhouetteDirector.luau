@@ -102,14 +102,13 @@ local function convertModelToPitchBlackSilhouette(model: Model, rimColor: Color3
 		end
 	end
 
-	-- Pitch-black Fill Highlight guarantees 0% color bleed even under max lightning flashes
-	-- while rendering a razor-sharp tier-colored rim glow around the silhouette!
+	-- Deep obsidian mystery silhouette with razor-bright tier-colored energy rim around sculpted 3D fins!
 	local hl = Instance.new("Highlight")
 	hl.Name = "SilhouetteHighlight"
-	hl.FillColor = Color3.fromRGB(0, 0, 0)
-	hl.FillTransparency = 0
+	hl.FillColor = Color3.fromRGB(10, 6, 22)
+	hl.FillTransparency = 0.04
 	hl.OutlineColor = rimColor
-	hl.OutlineTransparency = 0.22
+	hl.OutlineTransparency = 0.05
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
 	return hl
@@ -212,15 +211,45 @@ function SilhouetteDirector.RevealFullFish(self: SilhouetteDirectorImpl, fishId:
 	self._swimSpeed = fish.SwimSpeed
 	self._swimAmp = fish.SwimAmplitude
 
-	-- Subtle radiant heavenly rim Highlight on the full-color fish (fill invisible so true colors pop!)
+	-- Subtle radiant heavenly rim Highlight on the full-color sculpted 3D fish (fill 100% transparent so true textures pop!)
 	local hl = Instance.new("Highlight")
 	hl.Name = "CelestialRimHighlight"
 	hl.FillTransparency = 1
 	hl.OutlineColor = tier.RimOutlineColor
-	hl.OutlineTransparency = 0.35
+	hl.OutlineTransparency = 0.55
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
 	self._highlight = hl
+
+	-- Crisp shimmering golden star-dust halo radiating gently behind the revealed fish!
+	if model.PrimaryPart then
+		local aura = Instance.new("ParticleEmitter")
+		aura.Name = "RevealFishShimmer"
+		aura.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 235)),
+			ColorSequenceKeypoint.new(0.5, tier.RimOutlineColor),
+			ColorSequenceKeypoint.new(1, tier.PuddleCoreColor),
+		})
+		aura.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.25, 0.32),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		aura.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.15),
+			NumberSequenceKeypoint.new(0.7, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		aura.Lifetime = NumberRange.new(0.7, 1.3)
+		aura.Speed = NumberRange.new(1.5, 4.5)
+		aura.SpreadAngle = Vector2.new(180, 180)
+		aura.Drag = 2.2
+		aura.Rate = 24
+		aura.LightEmission = 0.85
+		aura.LightInfluence = 0
+		aura.ZOffset = -1.5
+		aura.Parent = model.PrimaryPart
+	end
 
 	-- Cache local part offsets for smooth continuous sin(t) swimming tail/fin undulation!
 	local pivot = model:GetPivot()

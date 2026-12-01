@@ -170,11 +170,11 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 		ray.Parent = speedFrame
 	end
 
-	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (Phases 1 -> 6)
+	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (Phases 1 -> 6, cleanly below top bar!)
 	local counterBox = Instance.new("Frame")
 	counterBox.Name = "EscalatingCounter"
-	counterBox.Size = UDim2.fromScale(0.68, 0.13)
-	counterBox.Position = UDim2.fromScale(0.5, 0.15)
+	counterBox.Size = UDim2.fromScale(0.68, 0.115)
+	counterBox.Position = UDim2.fromScale(0.5, 0.16)
 	counterBox.AnchorPoint = Vector2.new(0.5, 0.5)
 	counterBox.BackgroundTransparency = 1
 	counterBox.Visible = false
@@ -221,11 +221,11 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 	oddsGrad.Parent = oddsLabel
 	local oddsStroke = makeStroke(oddsLabel, Color3.fromRGB(18, 36, 18), 5.0)
 
-	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (matching watermarked_img_7478829569669355988.jpg!)
+	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (never clipped at top edge!)
 	local revealStack = Instance.new("Frame")
 	revealStack.Name = "CelestialRevealBanner"
-	revealStack.Size = UDim2.fromScale(0.86, 0.34)
-	revealStack.Position = UDim2.fromScale(0.5, 0.21)
+	revealStack.Size = UDim2.fromScale(0.84, 0.27)
+	revealStack.Position = UDim2.fromScale(0.5, 0.22)
 	revealStack.AnchorPoint = Vector2.new(0.5, 0.5)
 	revealStack.BackgroundTransparency = 1
 	revealStack.Visible = false

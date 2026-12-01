@@ -632,8 +632,8 @@ FishCatalogConfig.CATALOG = {
 		ModelAssetName = "Fish_T5_LegendaryManta",
 		CustomMeshId = "",
 		ScaleMultiplier = 1.0,
-		HoverOffsetY = 4.4,
-		RevealYawOffsetDeg = -75,
+		HoverOffsetY = 4.8,
+		RevealYawOffsetDeg = 0,
 		WeightRangeKg = { 210.0, 340.0 },
 		SwimSpeed = 3.1,
 		SwimAmplitude = 0.30,
@@ -648,8 +648,8 @@ FishCatalogConfig.CATALOG = {
 		DefaultOdds = 100_000,
 		ModelAssetName = "Fish_T6_CelestialKoi",
 		CustomMeshId = "",
-		ScaleMultiplier = 1.05,
-		HoverOffsetY = 4.2,
+		ScaleMultiplier = 1.08,
+		HoverOffsetY = 5.0,
 		RevealYawOffsetDeg = -82,
 		WeightRangeKg = { 420.0, 580.0 },
 		SwimSpeed = 2.6,
@@ -721,7 +721,18 @@ local function makePart(props: {
 }): Part
 	local p = Instance.new("Part")
 	p.Name = props.Name or "Part"
-	p.Shape = props.Shape or Enum.PartType.Block
+	local wantShape = props.Shape or Enum.PartType.Block
+	local isEllipsoid = wantShape == Enum.PartType.Ball
+		and (math.abs(props.Size.X - props.Size.Y) > 0.01 or math.abs(props.Size.Y - props.Size.Z) > 0.01)
+	if isEllipsoid then
+		-- Roblox clamps PartType.Ball to min(X,Y,Z); SpecialMesh(Sphere) preserves exact 3-axis fish proportions!
+		p.Shape = Enum.PartType.Block
+		local sm = Instance.new("SpecialMesh")
+		sm.MeshType = Enum.MeshType.Sphere
+		sm.Parent = p
+	else
+		p.Shape = wantShape
+	end
 	p.Size = props.Size
 	p.CFrame = props.CFrame
 	p.Color = props.Color
@@ -992,25 +1003,36 @@ function AssetFactory.CreateAuraPuddle(coreColor: Color3, outerColor: Color3): M
 		Transparency = 1,
 		Parent = m,
 	})
-	-- Layered stylized irregular ink splatter puddle (core neon disc + radiating splatter tendrils!)
+	-- Vault Rule ("one dark layer per bright stack"): deep indigo-black ink backing makes bright neon pop!
+	makePart({
+		Name = "PuddleDarkRim",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.06, 10.6, 10.6),
+		CFrame = CFrame.new(0, 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(20, 8, 42),
+		Material = Enum.Material.SmoothPlastic,
+		Transparency = 0.14,
+		Parent = m,
+	})
+	-- Layered stylized irregular ink splatter puddle (core neon disc + glowing rim + radiating tendrils!)
 	makePart({
 		Name = "PuddleCore",
 		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.14, 6.2, 6.2),
+		Size = Vector3.new(0.12, 5.8, 5.8),
 		CFrame = CFrame.new(0, 0.08, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		Color = coreColor,
 		Material = Enum.Material.Neon,
-		Transparency = 0.12,
+		Transparency = 0.20,
 		Parent = m,
 	})
 	makePart({
 		Name = "PuddleOuter",
 		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.10, 9.6, 9.6),
-		CFrame = CFrame.new(0, 0.04, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Size = Vector3.new(0.09, 9.2, 9.2),
+		CFrame = CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		Color = outerColor,
 		Material = Enum.Material.Neon,
-		Transparency = 0.30,
+		Transparency = 0.34,
 		Parent = m,
 	})
 	-- 10 radiating splatter tendrils & detached outer droplets matching reference frames!
@@ -1108,39 +1130,62 @@ function AssetFactory.CreateLightningBolt(color: Color3, height: number): Model
 		Vector3.new(1.35, height * 0.84, -0.38),
 		Vector3.new(-0.45, height, 0.15),
 	}
-	local root: Part? = nil
+	local root = makePart({
+		Name = "BoltPivot",
+		Size = Vector3.new(0.2, 0.2, 0.2),
+		CFrame = CFrame.new(0, 0, 0),
+		Color = color,
+		Transparency = 1,
+		Parent = m,
+	})
 	for i = 1, #pts - 1 do
 		local a, b = pts[i], pts[i + 1]
 		local len = (b - a).Magnitude
 		local mid = (a + b) * 0.5
-		local thickness = 0.28 + (i / #pts) * 0.26
-		local seg = makePart({
-			Name = `BoltSeg_{i}`,
+		local thickness = 0.18 + (i / #pts) * 0.16
+		-- Dual-sheath AAA lightning: white-hot thin core + wider colored translucent aura sheath!
+		makePart({
+			Name = `BoltCore_{i}`,
 			Size = Vector3.new(thickness, thickness, len + 0.18),
 			CFrame = CFrame.lookAt(mid, b),
-			Color = color,
+			Color = Color3.fromRGB(255, 255, 250),
 			Material = Enum.Material.Neon,
 			Parent = m,
 		})
-		if i == 1 then
-			root = seg
-		end
+		makePart({
+			Name = `BoltGlow_{i}`,
+			Size = Vector3.new(thickness * 2.35, thickness * 2.35, len + 0.24),
+			CFrame = CFrame.lookAt(mid, b),
+			Color = color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.45,
+			Parent = m,
+		})
 		-- Branching fork off segments 3 & 5!
 		if i == 3 or i == 5 then
 			local sign = if i == 3 then 1 else -1
-			local forkEnd = b + Vector3.new(sign * 2.8, -3.2, sign * 0.9)
+			local forkEnd = b + Vector3.new(sign * 3.1, -3.5, sign * 0.9)
 			local fMid = (b + forkEnd) * 0.5
 			makePart({
 				Name = `BoltFork_{i}`,
-				Size = Vector3.new(0.20, 0.20, (forkEnd - b).Magnitude),
+				Size = Vector3.new(0.14, 0.14, (forkEnd - b).Magnitude),
+				CFrame = CFrame.lookAt(fMid, forkEnd),
+				Color = Color3.fromRGB(255, 252, 235),
+				Material = Enum.Material.Neon,
+				Parent = m,
+			})
+			makePart({
+				Name = `BoltForkGlow_{i}`,
+				Size = Vector3.new(0.36, 0.36, (forkEnd - b).Magnitude),
 				CFrame = CFrame.lookAt(fMid, forkEnd),
 				Color = color,
 				Material = Enum.Material.Neon,
+				Transparency = 0.48,
 				Parent = m,
 			})
 		end
 	end
-	return finalizeModel(m, root :: Part)
+	return finalizeModel(m, root)
 end
 
 function AssetFactory.CreateShockwaveRing(color: Color3): Model
@@ -2466,14 +2511,13 @@ local function convertModelToPitchBlackSilhouette(model: Model, rimColor: Color3
 		end
 	end
 
-	-- Pitch-black Fill Highlight guarantees 0% color bleed even under max lightning flashes
-	-- while rendering a razor-sharp tier-colored rim glow around the silhouette!
+	-- Deep obsidian mystery silhouette with razor-bright tier-colored energy rim around sculpted 3D fins!
 	local hl = Instance.new("Highlight")
 	hl.Name = "SilhouetteHighlight"
-	hl.FillColor = Color3.fromRGB(0, 0, 0)
-	hl.FillTransparency = 0
+	hl.FillColor = Color3.fromRGB(10, 6, 22)
+	hl.FillTransparency = 0.04
 	hl.OutlineColor = rimColor
-	hl.OutlineTransparency = 0.22
+	hl.OutlineTransparency = 0.05
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
 	return hl
@@ -2576,15 +2620,45 @@ function SilhouetteDirector.RevealFullFish(self: SilhouetteDirectorImpl, fishId:
 	self._swimSpeed = fish.SwimSpeed
 	self._swimAmp = fish.SwimAmplitude
 
-	-- Subtle radiant heavenly rim Highlight on the full-color fish (fill invisible so true colors pop!)
+	-- Subtle radiant heavenly rim Highlight on the full-color sculpted 3D fish (fill 100% transparent so true textures pop!)
 	local hl = Instance.new("Highlight")
 	hl.Name = "CelestialRimHighlight"
 	hl.FillTransparency = 1
 	hl.OutlineColor = tier.RimOutlineColor
-	hl.OutlineTransparency = 0.35
+	hl.OutlineTransparency = 0.55
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
 	self._highlight = hl
+
+	-- Crisp shimmering golden star-dust halo radiating gently behind the revealed fish!
+	if model.PrimaryPart then
+		local aura = Instance.new("ParticleEmitter")
+		aura.Name = "RevealFishShimmer"
+		aura.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 235)),
+			ColorSequenceKeypoint.new(0.5, tier.RimOutlineColor),
+			ColorSequenceKeypoint.new(1, tier.PuddleCoreColor),
+		})
+		aura.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.25, 0.32),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		aura.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.15),
+			NumberSequenceKeypoint.new(0.7, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		aura.Lifetime = NumberRange.new(0.7, 1.3)
+		aura.Speed = NumberRange.new(1.5, 4.5)
+		aura.SpreadAngle = Vector2.new(180, 180)
+		aura.Drag = 2.2
+		aura.Rate = 24
+		aura.LightEmission = 0.85
+		aura.LightInfluence = 0
+		aura.ZOffset = -1.5
+		aura.Parent = model.PrimaryPart
+	end
 
 	-- Cache local part offsets for smooth continuous sin(t) swimming tail/fin undulation!
 	local pivot = model:GetPivot()
@@ -2862,11 +2936,11 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 		ray.Parent = speedFrame
 	end
 
-	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (Phases 1 -> 6)
+	-- 3. Escalating Top-Center "1 IN <ODDS>" Counter (Phases 1 -> 6, cleanly below top bar!)
 	local counterBox = Instance.new("Frame")
 	counterBox.Name = "EscalatingCounter"
-	counterBox.Size = UDim2.fromScale(0.68, 0.13)
-	counterBox.Position = UDim2.fromScale(0.5, 0.15)
+	counterBox.Size = UDim2.fromScale(0.68, 0.115)
+	counterBox.Position = UDim2.fromScale(0.5, 0.16)
 	counterBox.AnchorPoint = Vector2.new(0.5, 0.5)
 	counterBox.BackgroundTransparency = 1
 	counterBox.Visible = false
@@ -2913,11 +2987,11 @@ function UIDirector.new(onSkip: (() -> ())?, onClaim: (() -> ())?): UIDirectorIm
 	oddsGrad.Parent = oddsLabel
 	local oddsStroke = makeStroke(oddsLabel, Color3.fromRGB(18, 36, 18), 5.0)
 
-	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (matching watermarked_img_7478829569669355988.jpg!)
+	-- 4. Phase 7 Epic 3-Line Stacked Reveal Banner (never clipped at top edge!)
 	local revealStack = Instance.new("Frame")
 	revealStack.Name = "CelestialRevealBanner"
-	revealStack.Size = UDim2.fromScale(0.86, 0.34)
-	revealStack.Position = UDim2.fromScale(0.5, 0.21)
+	revealStack.Size = UDim2.fromScale(0.84, 0.27)
+	revealStack.Position = UDim2.fromScale(0.5, 0.22)
 	revealStack.AnchorPoint = Vector2.new(0.5, 0.5)
 	revealStack.BackgroundTransparency = 1
 	revealStack.Visible = false
@@ -3288,17 +3362,17 @@ writeScript(modFolder, "ModuleScript", "VFXDirector", [=[
 --!strict
 --[[
 	VFXDirector.luau
-	Spawns & animates EVERY 3D stylized VFX layer across the 10-second escalating fishing reveal:
-	  - Phase 0: VFX_AuraPuddle pops open with Back ease directly beneath the reveal point
-	  - Phases 1-5: Progressive puddle scaling & color shifting, orbiting glossy neon energy orbs,
-	    rising water droplets & wind streaks, twinkling 4-point sky stars (Tier 3+),
-	    sky-to-target 3D jagged lightning strikes (single purple -> double gold -> triple barrage!),
-	    expanding horizontal VFX_ShockwaveRing blasts, and Phase 5 inward spiral vortex!
-	  - Phase 6: 0.10s dramatic freeze, then explosive inward implosion of every orb into the center!
-	  - Phase 7 (Grand Celestial Reveal): 5 rotating glowing golden-white volumetric God-Ray shafts
-	    descending from upper sky, erupting 3D VFX_WaterSplashCrown + flying water droplets,
-	    crackling golden sky lightning arcs, bouncing neon magenta/purple orbs, golden sparkles,
-	    and dynamic PointLight glow!
+	World-class AAA Roblox stylized VFX orchestrator for the 10-second escalating fishing reveal:
+	  - Phase 0: Layered VFX_AuraPuddle (dark contrast rim + neon core + irregular tendrils) pops open
+	  - Phases 1-5: Progressive puddle scaling & color shift, 3 animated swirling spiral vortex Beam
+	    ribbons, perimeter orbiting orbs with luminous comet Trails (never blocking fish center!),
+	    VelocityParallel stretched rising sparks, dark contrast ink motes (Vault contrast rule),
+	    twinkling 4-point sky stars, dual-sheath forked 3D lightning bolts + impact shockwaves!
+	  - Phase 6: 0.10s dramatic freeze, then inward vortex + orb implosion into the chest!
+	  - Phase 7 (Grand Celestial Reveal): Sculpted 3D VFX_WaterSplashCrown eruption + turquoise/foam
+	    ballistic spray + 3D droplets, volumetric golden God-Rays locked cleanly BEHIND the fish
+	    (Z = -6.5), crackling golden sky lightning, balanced back-rim key lighting (zero white-out!),
+	    and explosive golden star-glint bursts!
 ]]
 
 local RunService = game:GetService("RunService")
@@ -3312,6 +3386,7 @@ VFXDirector.__index = VFXDirector
 
 type OrbitOrb = {
 	Part: Part,
+	Trail: Trail,
 	Angle: number,
 	Radius: number,
 	Height: number,
@@ -3341,15 +3416,21 @@ export type VFXDirectorImpl = typeof(setmetatable(
 		_elapsed: number,
 		_puddle: Model?,
 		_puddleLight: PointLight?,
+		_rimKeyLight: PointLight?,
 		_puddleScaleCur: number,
 		_puddleScaleTarget: number,
 		_orbs: { OrbitOrb },
 		_skyStars: { SkyStar },
 		_flyingDrops: { FlyingDrop },
+		_vortexModel: Model?,
+		_vortexBeams: { Beam },
 		_godRaysModel: Model?,
 		_splashCrown: Model?,
 		_ambientEmitterPart: Part?,
 		_ambientEmitter: ParticleEmitter?,
+		_darkMoteEmitter: ParticleEmitter?,
+		_burstSparkEmitter: ParticleEmitter?,
+		_waterSprayEmitter: ParticleEmitter?,
 		_vortexMode: boolean,
 		_frozen: boolean,
 		_imploding: boolean,
@@ -3368,15 +3449,21 @@ function VFXDirector.new(container: Folder, stageOrigin: CFrame): VFXDirectorImp
 		_elapsed = 0,
 		_puddle = nil,
 		_puddleLight = nil,
+		_rimKeyLight = nil,
 		_puddleScaleCur = 0.05,
 		_puddleScaleTarget = 1.0,
 		_orbs = {},
 		_skyStars = {},
 		_flyingDrops = {},
+		_vortexModel = nil,
+		_vortexBeams = {},
 		_godRaysModel = nil,
 		_splashCrown = nil,
 		_ambientEmitterPart = nil,
 		_ambientEmitter = nil,
+		_darkMoteEmitter = nil,
+		_burstSparkEmitter = nil,
+		_waterSprayEmitter = nil,
 		_vortexMode = false,
 		_frozen = false,
 		_imploding = false,
@@ -3392,6 +3479,95 @@ function VFXDirector.new(container: Folder, stageOrigin: CFrame): VFXDirectorImp
 	return self
 end
 
+function VFXDirector._spawnVortexRibbons(self: VFXDirectorImpl, colorA: Color3, colorB: Color3)
+	if self._vortexModel and self._vortexModel.Parent then
+		return
+	end
+	local vm = Instance.new("Model")
+	vm.Name = "VFX_SpiralVortexRibbons"
+
+	local pivot = Instance.new("Part")
+	pivot.Name = "VortexPivot"
+	pivot.Size = Vector3.new(0.4, 0.4, 0.4)
+	pivot.Transparency = 1
+	pivot.Anchored = true
+	pivot.CanCollide = false
+	pivot.CanTouch = false
+	pivot.CanQuery = false
+	pivot.CastShadow = false
+	pivot.CFrame = self._stageOrigin * CFrame.new(0, 0.25, 0)
+	pivot.Parent = vm
+
+	local beams: { Beam } = {}
+	for i = 1, 3 do
+		local ang0 = (i / 3) * math.pi * 2
+		local ang1 = ang0 + math.rad(135)
+		local rBot = 5.2
+		local rTop = 3.2
+
+		local a0 = Instance.new("Attachment")
+		a0.Name = `VBot_{i}`
+		a0.Position = Vector3.new(math.cos(ang0) * rBot, 0.2, math.sin(ang0) * rBot)
+		a0.Axis = Vector3.new(-math.sin(ang0), 0.35, math.cos(ang0)).Unit
+		a0.Parent = pivot
+
+		local a1 = Instance.new("Attachment")
+		a1.Name = `VTop_{i}`
+		a1.Position = Vector3.new(math.cos(ang1) * rTop, 8.8, math.sin(ang1) * rTop)
+		a1.Axis = Vector3.new(-math.sin(ang1), 0.35, math.cos(ang1)).Unit
+		a1.Parent = pivot
+
+		local beam = Instance.new("Beam")
+		beam.Name = `VortexRibbon_{i}`
+		beam.Attachment0 = a0
+		beam.Attachment1 = a1
+		beam.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, colorB),
+			ColorSequenceKeypoint.new(0.5, colorA),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+		})
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.22, 0.58),
+			NumberSequenceKeypoint.new(0.75, 0.64),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Width0 = 1.15
+		beam.Width1 = 0.28
+		beam.CurveSize0 = 4.2
+		beam.CurveSize1 = -4.2
+		beam.Segments = 18
+		beam.FaceCamera = true
+		beam.LightEmission = 0.80
+		beam.LightInfluence = 0
+		beam.Parent = pivot
+		table.insert(beams, beam)
+	end
+
+	vm.PrimaryPart = pivot
+	vm.Parent = self._container
+	self._vortexModel = vm
+	self._vortexBeams = beams
+end
+
+function VFXDirector._recolorVortex(self: VFXDirectorImpl, colorA: Color3, colorB: Color3, opacityPeak: number)
+	for _, beam in self._vortexBeams do
+		if beam.Parent then
+			beam.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, colorB),
+				ColorSequenceKeypoint.new(0.55, colorA),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 240)),
+			})
+			beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.20, opacityPeak),
+				NumberSequenceKeypoint.new(0.78, math.min(0.92, opacityPeak + 0.12)),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+		end
+	end
+end
+
 function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersConfig.RarityTier)
 	local puddle = AssetFactory.CreateAuraPuddle(tier1.PuddleCoreColor, tier1.PuddleOuterColor)
 	puddle:ScaleTo(0.05)
@@ -3401,60 +3577,175 @@ function VFXDirector.SpawnStagePuddle(self: VFXDirectorImpl, tier1: RarityTiersC
 	self._puddleScaleCur = 0.05
 	self._puddleScaleTarget = tier1.PuddleScale
 
-	-- Dynamic neon bounce light radiating from puddle onto silhouette & surrounding ground
+	-- Emitter & soft ground bounce light host (ring disc emitter frames the fish without blocking its face!)
 	local lightHost = Instance.new("Part")
-	lightHost.Name = "PuddleLightHost"
-	lightHost.Size = Vector3.new(0.5, 0.5, 0.5)
+	lightHost.Name = "PuddleFXHost"
+	lightHost.Size = Vector3.new(9.5, 0.2, 9.5)
 	lightHost.Transparency = 1
 	lightHost.Anchored = true
 	lightHost.CanCollide = false
 	lightHost.CanTouch = false
 	lightHost.CanQuery = false
-	lightHost.CFrame = self._stageOrigin * CFrame.new(0, 1.4, 0)
+	lightHost.CastShadow = false
+	lightHost.CFrame = self._stageOrigin * CFrame.new(0, 0.45, 0)
 
 	local pl = Instance.new("PointLight")
 	pl.Color = tier1.PuddleCoreColor
 	pl.Range = 22
-	pl.Brightness = 2.6
+	pl.Brightness = 1.65
 	pl.Parent = lightHost
 
-	-- Rising stylized droplets / wind streaks emitter (fill-rate conscious per roblox-vfx!)
+	-- Back-rim hero key light positioned above & behind the fish so 3D scales shimmer without white-out!
+	local rimHost = Instance.new("Part")
+	rimHost.Name = "RimKeyLightHost"
+	rimHost.Size = Vector3.new(0.4, 0.4, 0.4)
+	rimHost.Transparency = 1
+	rimHost.Anchored = true
+	rimHost.CanCollide = false
+	rimHost.CanTouch = false
+	rimHost.CanQuery = false
+	rimHost.CastShadow = false
+	rimHost.CFrame = self._stageOrigin * CFrame.new(0, 9.5, -5.5)
+
+	local rimLight = Instance.new("PointLight")
+	rimLight.Color = Color3.fromRGB(255, 240, 196)
+	rimLight.Range = 32
+	rimLight.Brightness = 1.6
+	rimLight.Parent = rimHost
+	rimHost.Parent = self._container
+	self._rimKeyLight = rimLight
+
+	-- Layer A: Velocity-stretched rising anime speed-sparks emitted around the outer ring perimeter
 	local em = Instance.new("ParticleEmitter")
 	em.Name = "RisingEnergyStreaks"
-	em.Color = ColorSequence.new(tier1.OrbColor, Color3.fromRGB(255, 255, 255))
+	em.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+		ColorSequenceKeypoint.new(0.35, tier1.OrbColor),
+		ColorSequenceKeypoint.new(1, tier1.PuddleOuterColor),
+	})
 	em.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.25),
-		NumberSequenceKeypoint.new(0.5, 0.18),
+		NumberSequenceKeypoint.new(0, 0.10),
+		NumberSequenceKeypoint.new(0.3, 0.22),
 		NumberSequenceKeypoint.new(1, 0),
 	})
+	em.Squash = NumberSequence.new(1.55)
+	em.Orientation = Enum.ParticleOrientation.VelocityParallel
 	em.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.2),
-		NumberSequenceKeypoint.new(0.75, 0.35),
+		NumberSequenceKeypoint.new(0, 0.85),
+		NumberSequenceKeypoint.new(0.2, 0.12),
+		NumberSequenceKeypoint.new(0.8, 0.35),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	em.Lifetime = NumberRange.new(0.8, 1.4)
-	em.Speed = NumberRange.new(7, 15)
-	em.Rate = 18
-	em.SpreadAngle = Vector2.new(28, 28)
-	em.LightEmission = 1
+	em.Lifetime = NumberRange.new(0.65, 1.15)
+	em.Speed = NumberRange.new(9, 17)
+	em.Drag = 2.4
+	em.Rate = 22
+	em.SpreadAngle = Vector2.new(14, 14)
+	em.LightEmission = 0.85
 	em.LightInfluence = 0
 	em.Shape = Enum.ParticleEmitterShape.Disc
+	em.ShapePartial = 0.78
 	em.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 	em.Parent = lightHost
+
+	-- Layer B: Dark contrast obsidian-violet energy shards (Vault rule: one dark layer per bright stack!)
+	local darkEm = Instance.new("ParticleEmitter")
+	darkEm.Name = "DarkContrastMotes"
+	darkEm.Color = ColorSequence.new(Color3.fromRGB(16, 6, 36), Color3.fromRGB(48, 12, 86))
+	darkEm.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.18),
+		NumberSequenceKeypoint.new(0.45, 0.32),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	darkEm.Squash = NumberSequence.new(1.1)
+	darkEm.Orientation = Enum.ParticleOrientation.VelocityParallel
+	darkEm.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.9),
+		NumberSequenceKeypoint.new(0.25, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	darkEm.Lifetime = NumberRange.new(0.55, 1.0)
+	darkEm.Speed = NumberRange.new(6, 13)
+	darkEm.Drag = 2.0
+	darkEm.Rate = 0
+	darkEm.SpreadAngle = Vector2.new(22, 22)
+	darkEm.LightEmission = 0
+	darkEm.LightInfluence = 0
+	darkEm.Shape = Enum.ParticleEmitterShape.Disc
+	darkEm.ShapePartial = 0.72
+	darkEm.Parent = lightHost
+
+	-- Layer C: One-shot radial star-glint & spark burst emitter (triggered via :Emit() on strikes & reveal)
+	local burstEm = Instance.new("ParticleEmitter")
+	burstEm.Name = "ImpactSparkBurst"
+	burstEm.Color = ColorSequence.new(Color3.fromRGB(255, 255, 240), Color3.fromRGB(255, 215, 72))
+	burstEm.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.38),
+		NumberSequenceKeypoint.new(0.35, 0.24),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	burstEm.Squash = NumberSequence.new(0.85)
+	burstEm.Orientation = Enum.ParticleOrientation.VelocityParallel
+	burstEm.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.05),
+		NumberSequenceKeypoint.new(0.75, 0.3),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	burstEm.Lifetime = NumberRange.new(0.45, 0.95)
+	burstEm.Speed = NumberRange.new(14, 28)
+	burstEm.Drag = 4.2
+	burstEm.Acceleration = Vector3.new(0, -14, 0)
+	burstEm.SpreadAngle = Vector2.new(75, 75)
+	burstEm.Rate = 0
+	burstEm.LightEmission = 0.9
+	burstEm.LightInfluence = 0
+	burstEm.Parent = lightHost
+
+	-- Layer D: Turquoise & white foam water spray burst (Phase 7 eruption out of 3D WaterSplashCrown!)
+	local sprayEm = Instance.new("ParticleEmitter")
+	sprayEm.Name = "WaterFoamSpray"
+	sprayEm.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 252, 255)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(72, 224, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 152, 235)),
+	})
+	sprayEm.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.42),
+		NumberSequenceKeypoint.new(0.45, 0.65),
+		NumberSequenceKeypoint.new(1, 0.08),
+	})
+	sprayEm.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(0.65, 0.38),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	sprayEm.Lifetime = NumberRange.new(0.75, 1.35)
+	sprayEm.Speed = NumberRange.new(14, 24)
+	sprayEm.Drag = 1.6
+	sprayEm.Acceleration = Vector3.new(0, -28, 0)
+	sprayEm.SpreadAngle = Vector2.new(58, 58)
+	sprayEm.Rate = 0
+	sprayEm.LightEmission = 0.22
+	sprayEm.LightInfluence = 0.55
+	sprayEm.Shape = Enum.ParticleEmitterShape.Disc
+	sprayEm.ShapePartial = 0.65
+	sprayEm.Parent = lightHost
 
 	lightHost.Parent = self._container
 	self._puddleLight = pl
 	self._ambientEmitterPart = lightHost
 	self._ambientEmitter = em
+	self._darkMoteEmitter = darkEm
+	self._burstSparkEmitter = burstEm
+	self._waterSprayEmitter = sprayEm
 
-	-- Pop puddle open cleanly with overshoot
+	-- Pop puddle open cleanly with elastic overshoot
 	task.spawn(function()
 		local elapsed = 0
 		local dur = 0.42
 		while elapsed < dur and puddle.Parent do
 			elapsed += RunService.RenderStepped:Wait()
 			local t = math.clamp(elapsed / dur, 0, 1)
-			-- Back-out ease
 			local c1 = 1.70158
 			local c3 = c1 + 1
 			local eased = 1 + c3 * ((t - 1) ^ 3) + c1 * ((t - 1) ^ 2)
@@ -3468,32 +3759,65 @@ function VFXDirector._ensureOrbs(self: VFXDirectorImpl, targetCount: number, col
 	self._currentOrbColor = colorA
 	for i, orb in self._orbs do
 		if orb.Part.Parent then
-			orb.Part.Color = if i % 2 == 0 then colorA else colorB
+			local col = if i % 2 == 0 then colorA else colorB
+			orb.Part.Color = col
+			orb.Trail.Color = ColorSequence.new(col, Color3.fromRGB(255, 255, 255))
 		end
 	end
 
 	while #self._orbs < targetCount do
 		local idx = #self._orbs + 1
-		local rad = 0.42 + (idx % 3) * 0.16
+		local rad = 0.24 + (idx % 3) * 0.08
+		local col = if idx % 2 == 0 then colorA else colorB
 		local p = Instance.new("Part")
 		p.Name = `VFX_Orb_{idx}`
 		p.Shape = Enum.PartType.Ball
 		p.Size = Vector3.new(rad * 2, rad * 2, rad * 2)
-		p.Color = if idx % 2 == 0 then colorA else colorB
+		p.Color = col
 		p.Material = Enum.Material.Neon
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanTouch = false
 		p.CanQuery = false
 		p.CastShadow = false
+
+		-- Luminous tapered comet Trail orbiting cleanly around the outer puddle perimeter!
+		local t0 = Instance.new("Attachment")
+		t0.Position = Vector3.new(0, rad * 0.75, 0)
+		t0.Parent = p
+		local t1 = Instance.new("Attachment")
+		t1.Position = Vector3.new(0, -rad * 0.75, 0)
+		t1.Parent = p
+
+		local trail = Instance.new("Trail")
+		trail.Attachment0 = t0
+		trail.Attachment1 = t1
+		trail.Color = ColorSequence.new(col, Color3.fromRGB(255, 255, 255))
+		trail.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.28),
+			NumberSequenceKeypoint.new(0.6, 0.65),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		trail.WidthScale = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		trail.Lifetime = 0.36
+		trail.MinLength = 0.08
+		trail.FaceCamera = true
+		trail.LightEmission = 0.85
+		trail.LightInfluence = 0
+		trail.Parent = p
+
 		p.Parent = self._container
 
 		table.insert(self._orbs, {
 			Part = p,
+			Trail = trail,
 			Angle = (idx / math.max(1, targetCount)) * math.pi * 2 + math.random() * 0.4,
-			Radius = 3.2 + (idx % 4) * 0.95,
-			Height = 0.65 + (idx % 3) * 0.55,
-			Speed = (1.6 + (idx % 3) * 0.55) * (if idx % 2 == 0 then 1 else -1),
+			Radius = 4.9 + (idx % 4) * 0.85,
+			Height = 0.55 + (idx % 3) * 0.50,
+			Speed = (1.7 + (idx % 3) * 0.55) * (if idx % 2 == 0 then 1 else -1),
 			BobPhase = math.random() * math.pi * 2,
 		})
 	end
@@ -3501,13 +3825,13 @@ end
 
 function VFXDirector._ensureSkyStars(self: VFXDirectorImpl, count: number, starColor: Color3)
 	while #self._skyStars < count do
-		local idx = #self._skyStars + 1
-		local baseScale = 0.65 + math.random() * 0.85
+		local baseScale = 0.55 + math.random() * 0.65
 		local star = AssetFactory.CreateStar4Point(starColor, baseScale)
+		local side = if #self._skyStars % 2 == 0 then 1 else -1
 		local pos = Vector3.new(
-			(math.random() - 0.5) * 26,
-			8.5 + math.random() * 11.5,
-			-6.0 - math.random() * 14.0
+			side * (5.5 + math.random() * 12.5),
+			6.5 + math.random() * 11.5,
+			-8.0 - math.random() * 14.0
 		)
 		star:PivotTo(self._stageOrigin * CFrame.new(pos))
 		star.Parent = self._container
@@ -3536,7 +3860,7 @@ function VFXDirector.SpawnShockwave(self: VFXDirectorImpl, color: Color3, maxSca
 			ring:ScaleTo(s)
 			for _, d in ring:GetDescendants() do
 				if d:IsA("BasePart") then
-					d.Transparency = math.clamp(0.10 + alpha * 0.90, 0, 1)
+					d.Transparency = math.clamp(0.15 + alpha * 0.85, 0, 1)
 				end
 			end
 		end
@@ -3547,15 +3871,19 @@ function VFXDirector.SpawnShockwave(self: VFXDirectorImpl, color: Color3, maxSca
 end
 
 function VFXDirector.SpawnLightningStrike(self: VFXDirectorImpl, color: Color3, count: number, targetHeight: number)
+	if self._burstSparkEmitter then
+		self._burstSparkEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 255, 240), color)
+		self._burstSparkEmitter:Emit(22)
+	end
+
 	for i = 1, count do
-		local bolt = AssetFactory.CreateLightningBolt(color, 26)
-		local spreadX = if count == 1 then 0 else ((i - (count + 1) * 0.5) * 2.8)
-		local spreadZ = (math.random() - 0.5) * 1.8
+		local bolt = AssetFactory.CreateLightningBolt(color, 28)
+		local spreadX = if count == 1 then (if math.random() > 0.5 then 3.2 else -3.2) else ((i - (count + 1) * 0.5) * 4.2)
+		local spreadZ = -2.2 - math.random() * 2.5
 		local yaw = math.random() * math.pi * 2
-		bolt:PivotTo(self._stageOrigin * CFrame.new(spreadX, targetHeight * 0.35, spreadZ) * CFrame.Angles(0, yaw, 0))
+		bolt:PivotTo(self._stageOrigin * CFrame.new(spreadX, math.max(0.5, targetHeight * 0.25), spreadZ) * CFrame.Angles(0, yaw, 0))
 		bolt.Parent = self._container
 
-		-- Instant bright bolt light flash!
 		local flPart = Instance.new("Part")
 		flPart.Size = Vector3.new(0.2, 0.2, 0.2)
 		flPart.Transparency = 1
@@ -3563,27 +3891,26 @@ function VFXDirector.SpawnLightningStrike(self: VFXDirectorImpl, color: Color3, 
 		flPart.CanCollide = false
 		flPart.CanTouch = false
 		flPart.CanQuery = false
-		flPart.CFrame = self._stageOrigin * CFrame.new(spreadX, targetHeight + 1.5, spreadZ)
+		flPart.CFrame = self._stageOrigin * CFrame.new(spreadX, targetHeight + 3.0, spreadZ)
 		local fl = Instance.new("PointLight")
 		fl.Color = color
-		fl.Brightness = 8.5
-		fl.Range = 36
+		fl.Brightness = 4.2
+		fl.Range = 30
 		fl.Parent = flPart
 		flPart.Parent = self._container
 
-		-- Crisp 0.14s Roblox Stud lightning strike flash & fade!
-		task.delay(0.08, function()
+		task.delay(0.09, function()
 			if bolt.Parent then
 				for _, d in bolt:GetDescendants() do
 					if d:IsA("BasePart") then
-						TweenService:Create(d, TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						TweenService:Create(d, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 							Transparency = 1,
 						}):Play()
 					end
 				end
 			end
 		end)
-		task.delay(0.20, function()
+		task.delay(0.22, function()
 			if bolt.Parent then
 				bolt:Destroy()
 			end
@@ -3597,10 +3924,10 @@ end
 function VFXDirector.EscalateToTier(self: VFXDirectorImpl, tier: RarityTiersConfig.RarityTier)
 	self._puddleScaleTarget = tier.PuddleScale
 
-	-- Recolor puddle layers smoothly to match current rarity escalation
+	-- Recolor puddle layers smoothly while preserving dark contrast backing rim!
 	if self._puddle and self._puddle.Parent then
 		for _, d in self._puddle:GetDescendants() do
-			if d:IsA("BasePart") then
+			if d:IsA("BasePart") and d.Name ~= "PuddlePivot" and d.Name ~= "PuddleDarkRim" then
 				local targetCol = if string.find(d.Name, "Core") or string.find(d.Name, "Drop") then tier.PuddleCoreColor else tier.PuddleOuterColor
 				TweenService:Create(d, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					Color = targetCol,
@@ -3611,26 +3938,39 @@ function VFXDirector.EscalateToTier(self: VFXDirectorImpl, tier: RarityTiersConf
 	if self._puddleLight then
 		TweenService:Create(self._puddleLight, TweenInfo.new(0.35), {
 			Color = tier.PuddleCoreColor,
-			Brightness = 1.6 + tier.Index * 0.25,
-			Range = 18 + tier.Index * 2.5,
+			Brightness = 1.45 + tier.Index * 0.20,
+			Range = 18 + tier.Index * 2.2,
 		}):Play()
 	end
 	if self._ambientEmitter then
-		self._ambientEmitter.Color = ColorSequence.new(tier.OrbColor, Color3.fromRGB(255, 255, 255))
-		self._ambientEmitter.Rate = 16 + tier.Index * 14
-		self._ambientEmitter.Speed = NumberRange.new(8 + tier.Index * 2, 16 + tier.Index * 3)
+		self._ambientEmitter.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.35, tier.OrbColor),
+			ColorSequenceKeypoint.new(1, tier.PuddleOuterColor),
+		})
+		self._ambientEmitter.Rate = 20 + tier.Index * 10
+		self._ambientEmitter.Speed = NumberRange.new(9 + tier.Index * 1.8, 17 + tier.Index * 2.5)
+	end
+	if self._darkMoteEmitter then
+		self._darkMoteEmitter.Rate = if tier.Index >= 3 then (10 + tier.Index * 4) else 0
 	end
 
-	-- Progressive orb & sky star buildup across tiers
+	-- Progressive orb + comet trail + spiral vortex ribbon buildup across tiers
 	if tier.Index == 2 then
+		self:_spawnVortexRibbons(tier.OrbColor, tier.PuddleOuterColor)
+		self:_recolorVortex(tier.OrbColor, tier.PuddleOuterColor, 0.72)
 		self:_ensureOrbs(4, tier.OrbColor, Color3.fromRGB(255, 255, 255))
-		self:SpawnShockwave(tier.PuddleOuterColor, 2.1, 0.45)
+		self:SpawnShockwave(tier.PuddleOuterColor, 2.2, 0.45)
 	elseif tier.Index == 3 then
-		self:_ensureOrbs(8, Color3.fromRGB(224, 56, 255), Color3.fromRGB(255, 255, 255))
+		self:_spawnVortexRibbons(Color3.fromRGB(224, 56, 255), Color3.fromRGB(138, 43, 226))
+		self:_recolorVortex(Color3.fromRGB(224, 56, 255), Color3.fromRGB(138, 43, 226), 0.60)
+		self:_ensureOrbs(7, Color3.fromRGB(224, 56, 255), Color3.fromRGB(255, 255, 255))
 		self:_ensureSkyStars(8, Color3.fromRGB(255, 255, 255))
 		self:SpawnShockwave(tier.PuddleCoreColor, 2.8, 0.50)
 	elseif tier.Index == 4 then
-		self:_ensureOrbs(12, Color3.fromRGB(255, 214, 51), Color3.fromRGB(224, 56, 255))
+		self:_spawnVortexRibbons(Color3.fromRGB(255, 214, 51), Color3.fromRGB(224, 56, 255))
+		self:_recolorVortex(Color3.fromRGB(255, 214, 51), Color3.fromRGB(224, 56, 255), 0.52)
+		self:_ensureOrbs(10, Color3.fromRGB(255, 214, 51), Color3.fromRGB(224, 56, 255))
 		self:_ensureSkyStars(14, Color3.fromRGB(255, 244, 160))
 		self:SpawnShockwave(Color3.fromRGB(255, 230, 77), 3.4, 0.55)
 		task.delay(0.08, function()
@@ -3640,8 +3980,10 @@ function VFXDirector.EscalateToTier(self: VFXDirectorImpl, tier: RarityTiersConf
 		end)
 	elseif tier.Index >= 5 then
 		self._vortexMode = true
-		self:_ensureOrbs(16, Color3.fromRGB(255, 168, 36), Color3.fromRGB(224, 56, 255))
-		self:_ensureSkyStars(22, Color3.fromRGB(255, 240, 120))
+		self:_spawnVortexRibbons(Color3.fromRGB(255, 168, 36), Color3.fromRGB(224, 56, 255))
+		self:_recolorVortex(Color3.fromRGB(255, 168, 36), Color3.fromRGB(255, 42, 206), 0.44)
+		self:_ensureOrbs(12, Color3.fromRGB(255, 168, 36), Color3.fromRGB(224, 56, 255))
+		self:_ensureSkyStars(20, Color3.fromRGB(255, 240, 120))
 		self:SpawnShockwave(Color3.fromRGB(255, 178, 36), 4.0, 0.55)
 	end
 
@@ -3651,11 +3993,13 @@ function VFXDirector.EscalateToTier(self: VFXDirectorImpl, tier: RarityTiersConf
 end
 
 function VFXDirector.TriggerImplosion(self: VFXDirectorImpl)
-	-- Brief 0.10s dramatic freeze, then rapidly pull every orb inward into the center!
 	self._frozen = true
 	self._vortexMode = false
 	if self._ambientEmitter then
 		self._ambientEmitter.Enabled = false
+	end
+	if self._darkMoteEmitter then
+		self._darkMoteEmitter.Enabled = false
 	end
 	task.delay(RarityTiersConfig.TIMELINE.IMPLOSION_FREEZE_DURATION, function()
 		if not self._container.Parent then
@@ -3668,7 +4012,7 @@ function VFXDirector.TriggerImplosion(self: VFXDirectorImpl)
 end
 
 function VFXDirector._spawnHeavenlyGodRays(self: VFXDirectorImpl)
-	-- Build 5 overlapping glowing golden-white volumetric light shafts descending from upper sky!
+	-- 5 soft golden volumetric light shafts permanently behind the fish (Z = -6.5) so fish colors pop!
 	local raysModel = Instance.new("Model")
 	raysModel.Name = "VFX_HeavenlyGodRays"
 	local pivot = Instance.new("Part")
@@ -3679,15 +4023,16 @@ function VFXDirector._spawnHeavenlyGodRays(self: VFXDirectorImpl)
 	pivot.CanCollide = false
 	pivot.CanTouch = false
 	pivot.CanQuery = false
-	pivot.CFrame = self._stageOrigin * CFrame.new(0, 0.5, -5.0)
+	pivot.CastShadow = false
+	pivot.CFrame = self._stageOrigin * CFrame.new(0, 0.5, -6.5)
 	pivot.Parent = raysModel
 
 	local rayConfigs = {
-		{ Top = Vector3.new(0, 34, -1.5),   Bot = Vector3.new(0, 0, -0.5),    W0 = 4.5, W1 = 7.0 },
-		{ Top = Vector3.new(-9, 34, -2.5),  Bot = Vector3.new(-3.2, 0, -1.0), W0 = 2.8, W1 = 4.6 },
-		{ Top = Vector3.new(9.5, 34, -2.5), Bot = Vector3.new(3.2, 0, -1.0),  W0 = 3.0, W1 = 4.8 },
-		{ Top = Vector3.new(-4.5, 34, -1.0),Bot = Vector3.new(-1.6, 0, -0.5), W0 = 2.2, W1 = 3.6 },
-		{ Top = Vector3.new(5.0, 34, -1.0), Bot = Vector3.new(1.8, 0, -0.5),  W0 = 2.2, W1 = 3.6 },
+		{ Top = Vector3.new(0, 36, -1.5),    Bot = Vector3.new(0, 0, -0.5),    W0 = 4.6, W1 = 7.2 },
+		{ Top = Vector3.new(-10, 36, -2.5),  Bot = Vector3.new(-3.6, 0, -1.0), W0 = 2.8, W1 = 4.8 },
+		{ Top = Vector3.new(10.5, 36, -2.5), Bot = Vector3.new(3.6, 0, -1.0),  W0 = 3.0, W1 = 5.0 },
+		{ Top = Vector3.new(-5.0, 36, -1.0), Bot = Vector3.new(-1.8, 0, -0.5), W0 = 2.2, W1 = 3.6 },
+		{ Top = Vector3.new(5.5, 36, -1.0),  Bot = Vector3.new(2.0, 0, -0.5),  W0 = 2.2, W1 = 3.6 },
 	}
 
 	for i, cfg in rayConfigs do
@@ -3707,19 +4052,19 @@ function VFXDirector._spawnHeavenlyGodRays(self: VFXDirectorImpl)
 		beam.Attachment1 = a1
 		beam.Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 175)),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 228, 128)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 224, 118)),
 			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 248, 200)),
 		})
 		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.94),
-			NumberSequenceKeypoint.new(0.35, 0.68),
-			NumberSequenceKeypoint.new(0.85, 0.76),
+			NumberSequenceKeypoint.new(0, 0.95),
+			NumberSequenceKeypoint.new(0.35, 0.72),
+			NumberSequenceKeypoint.new(0.85, 0.80),
 			NumberSequenceKeypoint.new(1, 0.98),
 		})
 		beam.Width0 = cfg.W0
 		beam.Width1 = cfg.W1
 		beam.FaceCamera = true
-		beam.LightEmission = 1
+		beam.LightEmission = 0.85
 		beam.LightInfluence = 0
 		beam.Segments = 1
 		beam.Parent = pivot
@@ -3735,25 +4080,26 @@ function VFXDirector._spawnSplashDropletsBurst(self: VFXDirectorImpl, count: num
 		local p = Instance.new("Part")
 		p.Name = `WaterDrop_{i}`
 		p.Shape = Enum.PartType.Ball
-		local sz = 0.24 + math.random() * 0.34
-		p.Size = Vector3.new(sz, sz * 1.25, sz)
-		p.Color = if i % 3 == 0 then Color3.fromRGB(240, 252, 255) else Color3.fromRGB(82, 232, 255)
-		p.Material = if i % 3 == 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		local sz = 0.22 + math.random() * 0.30
+		p.Size = Vector3.new(sz, sz, sz)
+		p.Color = if i % 3 == 0 then Color3.fromRGB(240, 252, 255) else Color3.fromRGB(56, 214, 255)
+		p.Material = Enum.Material.SmoothPlastic
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanTouch = false
 		p.CanQuery = false
 		p.CastShadow = false
-		p.CFrame = self._stageOrigin * CFrame.new((math.random() - 0.5) * 3.0, 1.2, (math.random() - 0.5) * 3.0)
+		local ang = math.random() * math.pi * 2
+		local r0 = 2.6 + math.random() * 1.4
+		p.CFrame = self._stageOrigin * CFrame.new(math.cos(ang) * r0, 1.0, math.sin(ang) * r0)
 		p.Parent = self._container
 
-		local ang = math.random() * math.pi * 2
 		local horiz = 6.5 + math.random() * 8.5
 		table.insert(self._flyingDrops, {
 			Part = p,
-			Vel = Vector3.new(math.cos(ang) * horiz, 12.0 + math.random() * 11.0, math.sin(ang) * horiz),
+			Vel = Vector3.new(math.cos(ang) * horiz, 11.5 + math.random() * 10.5, math.sin(ang) * horiz),
 			Life = 0,
-			MaxLife = 1.15 + math.random() * 0.55,
+			MaxLife = 1.10 + math.random() * 0.50,
 		})
 	end
 end
@@ -3764,10 +4110,10 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 	self._vortexMode = false
 	self._revealActive = true
 
-	-- 1. Erupt Sculpted 360-deg Water Splash Crown!
+	-- 1. Erupt Sculpted 3D 360-deg Water Splash Crown cleanly flat on the floor!
 	local crown = AssetFactory.CreateWaterSplashCrown()
 	crown:ScaleTo(0.20)
-	crown:PivotTo(self._stageOrigin * CFrame.new(0, 0.1, 0))
+	crown:PivotTo(self._stageOrigin * CFrame.new(0, 0.12, 0))
 	crown.Parent = self._container
 	self._splashCrown = crown
 
@@ -3780,43 +4126,65 @@ function VFXDirector.TriggerGrandReveal(self: VFXDirectorImpl, tier: RarityTiers
 			local c1 = 1.70158
 			local c3 = c1 + 1
 			local back = 1 + c3 * ((a - 1) ^ 3) + c1 * ((a - 1) ^ 2)
-			crown:ScaleTo(math.max(0.1, 1.15 * back))
+			crown:ScaleTo(math.max(0.1, 1.08 * back))
 		end
 	end)
 
-	-- 2. Burst 3D water droplets outward + expanding shockwaves!
-	self:_spawnSplashDropletsBurst(34)
+	-- 2. Burst turquoise/foam water spray + 3D ballistic droplets + golden star burst + double shockwaves!
+	self:_spawnSplashDropletsBurst(30)
+	if self._waterSprayEmitter then
+		self._waterSprayEmitter:Emit(48)
+	end
+	if self._burstSparkEmitter then
+		self._burstSparkEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 252, 215), tier.RimOutlineColor)
+		self._burstSparkEmitter:Emit(52)
+	end
 	self:SpawnShockwave(Color3.fromRGB(255, 240, 120), 4.6, 0.65)
 	self:SpawnShockwave(Color3.fromRGB(255, 51, 238), 3.6, 0.58)
 
-	-- 3. Heavenly God-Rays + Golden Sky Lightning Arcs (for Tier 4+ / Celestial!)
+	-- 3. Heavenly God-Rays (behind fish!) + Golden Sky Lightning Arcs (for Tier 4+ / Celestial!)
 	if tier.Index >= 4 then
 		self:_spawnHeavenlyGodRays()
 		self:SpawnLightningStrike(Color3.fromRGB(255, 245, 138), 2, 5.5)
 	end
 
-	-- 4. Neon Magenta-Violet Puddle + Bouncing Glossy Magenta Orbs + Golden Sparkles!
+	-- 4. Gently widen spiral ribbons into a celebratory golden-magenta halo!
+	self:_spawnVortexRibbons(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255))
+	self:_recolorVortex(Color3.fromRGB(255, 224, 92), Color3.fromRGB(212, 0, 255), 0.72)
+
+	-- 5. Neon Magenta-Violet Puddle + Sleek Perimeter Orbs with Comet Trails + Golden Sparkles!
 	self._puddleScaleTarget = tier.PuddleScale
 	if self._puddle and self._puddle.Parent then
 		for _, d in self._puddle:GetDescendants() do
-			if d:IsA("BasePart") then
+			if d:IsA("BasePart") and d.Name ~= "PuddlePivot" and d.Name ~= "PuddleDarkRim" then
 				d.Color = if string.find(d.Name, "Core") then tier.PuddleCoreColor else tier.PuddleOuterColor
 			end
 		end
 	end
-	self:_ensureOrbs(14, Color3.fromRGB(212, 0, 255), Color3.fromRGB(255, 232, 85))
-	self:_ensureSkyStars(20, Color3.fromRGB(255, 238, 96))
+	self:_ensureOrbs(10, Color3.fromRGB(212, 0, 255), Color3.fromRGB(255, 218, 68))
+	self:_ensureSkyStars(18, Color3.fromRGB(255, 238, 96))
 
 	if self._ambientEmitter then
 		self._ambientEmitter.Enabled = true
-		self._ambientEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 236, 98), Color3.fromRGB(255, 110, 245))
-		self._ambientEmitter.Rate = 48
-		self._ambientEmitter.Speed = NumberRange.new(8, 18)
+		self._ambientEmitter.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 235)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 224, 78)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(212, 48, 255)),
+		})
+		self._ambientEmitter.Rate = 34
+		self._ambientEmitter.Speed = NumberRange.new(8, 16)
+	end
+	if self._darkMoteEmitter then
+		self._darkMoteEmitter.Enabled = false
 	end
 	if self._puddleLight then
-		self._puddleLight.Color = Color3.fromRGB(255, 224, 145)
-		self._puddleLight.Brightness = 7.2
-		self._puddleLight.Range = 46
+		self._puddleLight.Color = Color3.fromRGB(255, 212, 145)
+		self._puddleLight.Brightness = 2.4
+		self._puddleLight.Range = 28
+	end
+	if self._rimKeyLight then
+		self._rimKeyLight.Color = Color3.fromRGB(255, 236, 178)
+		self._rimKeyLight.Brightness = 2.1
 	end
 end
 
@@ -3831,37 +4199,44 @@ function VFXDirector._step(self: VFXDirectorImpl, dt: number)
 		self._puddleScaleCur += (self._puddleScaleTarget - self._puddleScaleCur) * math.min(1, dt * 6.0)
 		local pulse = 1 + math.sin(self._elapsed * 4.2) * 0.035
 		self._puddle:ScaleTo(math.max(0.05, self._puddleScaleCur * pulse))
-		self._puddle:PivotTo(self._stageOrigin * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, self._elapsed * 0.28, 0))
+		self._puddle:PivotTo(self._stageOrigin * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, self._elapsed * 0.30, 0))
 	end
 
-	-- Orbiting / Vortex / Imploding / Reveal Bouncing Energy Orbs
+	-- Swirling spiral vortex energy ribbons!
+	if self._vortexModel and self._vortexModel.Parent then
+		local spinSpeed = if self._vortexMode then 3.2 elseif self._imploding then 5.4 elseif self._revealActive then 1.05 else 1.6
+		local vScale = if self._imploding then math.max(0.18, 1 - self._implodeAlpha * 0.8) elseif self._revealActive then 1.28 else 1.0
+		self._vortexModel:ScaleTo(vScale)
+		self._vortexModel:PivotTo(self._stageOrigin * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, self._elapsed * spinSpeed, 0))
+	end
+
+	-- Orbiting / Vortex / Imploding / Reveal Perimeter Energy Orbs with Comet Trails
 	if self._imploding then
 		self._implodeAlpha = math.min(1, self._implodeAlpha + dt * 2.4)
 	end
-	local centerPos = self._stageOrigin:PointToWorldSpace(Vector3.new(0, 4.2, 0))
+	local centerPos = self._stageOrigin:PointToWorldSpace(Vector3.new(0, 4.4, 0))
 	for _, orb in self._orbs do
 		if not orb.Part.Parent then
 			continue
 		end
-		local speedMul = if self._vortexMode then 2.8 elseif self._revealActive then 1.15 else 1.0
+		local speedMul = if self._vortexMode then 2.6 elseif self._revealActive then 1.15 else 1.0
 		orb.Angle += orb.Speed * speedMul * dt
 		if self._imploding then
-			-- Rapidly spiral inward straight into silhouette chest!
 			local rad = orb.Radius * (1 - self._implodeAlpha)
-			local h = orb.Height + (4.2 - orb.Height) * self._implodeAlpha
+			local h = orb.Height + (4.4 - orb.Height) * self._implodeAlpha
 			local p = self._stageOrigin:PointToWorldSpace(Vector3.new(math.cos(orb.Angle * 2.5) * rad, h, math.sin(orb.Angle * 2.5) * rad))
 			orb.Part.CFrame = CFrame.new(p:Lerp(centerPos, self._implodeAlpha * 0.5))
 		else
-			local rad = if self._vortexMode then orb.Radius * (0.78 + 0.16 * math.sin(self._elapsed * 4 + orb.BobPhase)) else orb.Radius
-			local h = orb.Height + math.sin(self._elapsed * 3.4 + orb.BobPhase) * 0.65
+			local rad = if self._vortexMode then orb.Radius * (0.86 + 0.12 * math.sin(self._elapsed * 4 + orb.BobPhase)) else orb.Radius
+			local h = orb.Height + math.sin(self._elapsed * 3.4 + orb.BobPhase) * 0.48
 			if self._vortexMode then
-				h += 1.6 + math.sin(self._elapsed * 2.5 + orb.Angle) * 1.4
+				h += 1.0 + math.sin(self._elapsed * 2.5 + orb.Angle) * 0.85
 			end
 			orb.Part.CFrame = self._stageOrigin * CFrame.new(math.cos(orb.Angle) * rad, h, math.sin(orb.Angle) * rad)
 		end
 	end
 
-	-- Twinkling 4-point cartoon sky stars
+	-- Twinkling 4-point cartoon sky stars flanking left & right sky
 	for _, st in self._skyStars do
 		if st.Model.Parent then
 			local tw = 0.65 + 0.55 * math.abs(math.sin(self._elapsed * 3.8 + st.Phase))
@@ -3870,9 +4245,9 @@ function VFXDirector._step(self: VFXDirectorImpl, dt: number)
 		end
 	end
 
-	-- Gentle heavenly God-Ray rotation shimmer in Phase 7
+	-- Gentle heavenly God-Ray rotation shimmer LOCKED BEHIND the fish (Z = -6.5)!
 	if self._godRaysModel and self._godRaysModel.Parent then
-		self._godRaysModel:PivotTo(self._stageOrigin * CFrame.new(0, 0.5, -1.0) * CFrame.Angles(0, math.sin(self._elapsed * 0.55) * 0.25, 0))
+		self._godRaysModel:PivotTo(self._stageOrigin * CFrame.new(0, 0.5, -6.5) * CFrame.Angles(0, math.sin(self._elapsed * 0.55) * 0.22, 0))
 	end
 
 	-- Ballistic 3D water splash droplets
@@ -3900,7 +4275,9 @@ function VFXDirector.Destroy(self: VFXDirectorImpl)
 	table.clear(self._orbs)
 	table.clear(self._skyStars)
 	table.clear(self._flyingDrops)
+	table.clear(self._vortexBeams)
 	self._puddle = nil
+	self._vortexModel = nil
 	self._godRaysModel = nil
 	self._splashCrown = nil
 end

@@ -30,7 +30,18 @@ local function makePart(props: {
 }): Part
 	local p = Instance.new("Part")
 	p.Name = props.Name or "Part"
-	p.Shape = props.Shape or Enum.PartType.Block
+	local wantShape = props.Shape or Enum.PartType.Block
+	local isEllipsoid = wantShape == Enum.PartType.Ball
+		and (math.abs(props.Size.X - props.Size.Y) > 0.01 or math.abs(props.Size.Y - props.Size.Z) > 0.01)
+	if isEllipsoid then
+		-- Roblox clamps PartType.Ball to min(X,Y,Z); SpecialMesh(Sphere) preserves exact 3-axis fish proportions!
+		p.Shape = Enum.PartType.Block
+		local sm = Instance.new("SpecialMesh")
+		sm.MeshType = Enum.MeshType.Sphere
+		sm.Parent = p
+	else
+		p.Shape = wantShape
+	end
 	p.Size = props.Size
 	p.CFrame = props.CFrame
 	p.Color = props.Color
@@ -301,25 +312,36 @@ function AssetFactory.CreateAuraPuddle(coreColor: Color3, outerColor: Color3): M
 		Transparency = 1,
 		Parent = m,
 	})
-	-- Layered stylized irregular ink splatter puddle (core neon disc + radiating splatter tendrils!)
+	-- Vault Rule ("one dark layer per bright stack"): deep indigo-black ink backing makes bright neon pop!
+	makePart({
+		Name = "PuddleDarkRim",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.06, 10.6, 10.6),
+		CFrame = CFrame.new(0, 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(20, 8, 42),
+		Material = Enum.Material.SmoothPlastic,
+		Transparency = 0.14,
+		Parent = m,
+	})
+	-- Layered stylized irregular ink splatter puddle (core neon disc + glowing rim + radiating tendrils!)
 	makePart({
 		Name = "PuddleCore",
 		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.14, 6.2, 6.2),
+		Size = Vector3.new(0.12, 5.8, 5.8),
 		CFrame = CFrame.new(0, 0.08, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		Color = coreColor,
 		Material = Enum.Material.Neon,
-		Transparency = 0.12,
+		Transparency = 0.20,
 		Parent = m,
 	})
 	makePart({
 		Name = "PuddleOuter",
 		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.10, 9.6, 9.6),
-		CFrame = CFrame.new(0, 0.04, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Size = Vector3.new(0.09, 9.2, 9.2),
+		CFrame = CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		Color = outerColor,
 		Material = Enum.Material.Neon,
-		Transparency = 0.30,
+		Transparency = 0.34,
 		Parent = m,
 	})
 	-- 10 radiating splatter tendrils & detached outer droplets matching reference frames!
@@ -417,39 +439,62 @@ function AssetFactory.CreateLightningBolt(color: Color3, height: number): Model
 		Vector3.new(1.35, height * 0.84, -0.38),
 		Vector3.new(-0.45, height, 0.15),
 	}
-	local root: Part? = nil
+	local root = makePart({
+		Name = "BoltPivot",
+		Size = Vector3.new(0.2, 0.2, 0.2),
+		CFrame = CFrame.new(0, 0, 0),
+		Color = color,
+		Transparency = 1,
+		Parent = m,
+	})
 	for i = 1, #pts - 1 do
 		local a, b = pts[i], pts[i + 1]
 		local len = (b - a).Magnitude
 		local mid = (a + b) * 0.5
-		local thickness = 0.28 + (i / #pts) * 0.26
-		local seg = makePart({
-			Name = `BoltSeg_{i}`,
+		local thickness = 0.18 + (i / #pts) * 0.16
+		-- Dual-sheath AAA lightning: white-hot thin core + wider colored translucent aura sheath!
+		makePart({
+			Name = `BoltCore_{i}`,
 			Size = Vector3.new(thickness, thickness, len + 0.18),
 			CFrame = CFrame.lookAt(mid, b),
-			Color = color,
+			Color = Color3.fromRGB(255, 255, 250),
 			Material = Enum.Material.Neon,
 			Parent = m,
 		})
-		if i == 1 then
-			root = seg
-		end
+		makePart({
+			Name = `BoltGlow_{i}`,
+			Size = Vector3.new(thickness * 2.35, thickness * 2.35, len + 0.24),
+			CFrame = CFrame.lookAt(mid, b),
+			Color = color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.45,
+			Parent = m,
+		})
 		-- Branching fork off segments 3 & 5!
 		if i == 3 or i == 5 then
 			local sign = if i == 3 then 1 else -1
-			local forkEnd = b + Vector3.new(sign * 2.8, -3.2, sign * 0.9)
+			local forkEnd = b + Vector3.new(sign * 3.1, -3.5, sign * 0.9)
 			local fMid = (b + forkEnd) * 0.5
 			makePart({
 				Name = `BoltFork_{i}`,
-				Size = Vector3.new(0.20, 0.20, (forkEnd - b).Magnitude),
+				Size = Vector3.new(0.14, 0.14, (forkEnd - b).Magnitude),
+				CFrame = CFrame.lookAt(fMid, forkEnd),
+				Color = Color3.fromRGB(255, 252, 235),
+				Material = Enum.Material.Neon,
+				Parent = m,
+			})
+			makePart({
+				Name = `BoltForkGlow_{i}`,
+				Size = Vector3.new(0.36, 0.36, (forkEnd - b).Magnitude),
 				CFrame = CFrame.lookAt(fMid, forkEnd),
 				Color = color,
 				Material = Enum.Material.Neon,
+				Transparency = 0.48,
 				Parent = m,
 			})
 		end
 	end
-	return finalizeModel(m, root :: Part)
+	return finalizeModel(m, root)
 end
 
 function AssetFactory.CreateShockwaveRing(color: Color3): Model
