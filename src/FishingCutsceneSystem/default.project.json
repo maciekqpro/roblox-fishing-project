@@ -1,0 +1,37 @@
+{
+  "name": "FishingCutsceneSystem",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "FishingCutsceneSystem": {
+        "$path": "ReplicatedStorage/FishingCutsceneSystem",
+        "Assets": {
+          "$className": "Folder",
+          "FishModels": { "$className": "Folder" },
+          "VFXMeshes": { "$className": "Folder" },
+          "UI": { "$className": "Folder" }
+        },
+        "Remotes": {
+          "$className": "Folder",
+          "TriggerFishingReveal": { "$className": "RemoteEvent" }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "FishingCutsceneServer": {
+        "$path": "ServerScriptService/FishingCutsceneServer.server.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "FishingCutsceneClient": {
+          "$path": "StarterPlayer/StarterPlayerScripts/FishingCutsceneClient.client.luau"
+        }
+      }
+    }
+  }
+}

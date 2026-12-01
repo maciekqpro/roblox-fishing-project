@@ -1,0 +1,58 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Core",
+      "description": "Foundational Roblox development skills every agent should start with.",
+      "skills": [
+        "roblox",
+        "roblox-core",
+        "roblox-networking"
+      ]
+    },
+    {
+      "title": "Gameplay",
+      "description": "Skills for building characters, physics, AI, world mechanics, and moving players between places.",
+      "skills": [
+        "roblox-physics",
+        "roblox-npcs",
+        "roblox-teleport"
+      ]
+    },
+    {
+      "title": "Presentation",
+      "description": "Skills for user interfaces, animation, visual effects, audio, and polish.",
+      "skills": [
+        "roblox-user-interfaces",
+        "roblox-animation",
+        "roblox-vfx",
+        "roblox-audio"
+      ]
+    },
+    {
+      "title": "Systems",
+      "description": "Skills for data persistence, monetization, external automation, and live ops.",
+      "skills": [
+        "roblox-datastores",
+        "roblox-gamepasses",
+        "roblox-open-cloud"
+      ]
+    },
+    {
+      "title": "Quality",
+      "description": "Skills for testing, debugging, and profiling experiences.",
+      "skills": [
+        "roblox-testing"
+      ]
+    },
+    {
+      "title": "Agent Workflows",
+      "description": "Skills for filesystem workflows (Rojo) and connecting AI agents directly to Roblox Studio.",
+      "skills": [
+        "roblox-rojo",
+        "roblox-mcp"
+      ]
+    }
+  ]
+}

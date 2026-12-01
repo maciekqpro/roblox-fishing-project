@@ -1,0 +1,42 @@
+# Heavy 3D / Render / Binary assets (kept locally, excluded from Git)
+renders/
+blender_exports/
+assets/models/
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.mtl
+*.rbxl
+*.rbxlx
+*.rbxmx
+*.rbxm
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tga
+*.bmp
+*.zip
+*.7z
+*.rar
+*.mp3
+*.wav
+*.ogg
+*.mp4
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+
+# Obsidian local workspace state
+ObsidianVault/.obsidian/workspace.json
+ObsidianVault/.obsidian/workspace-mobile.json
+
+# Local vault search cache
+**/.cache/

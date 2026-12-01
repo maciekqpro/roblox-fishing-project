@@ -1,0 +1,10 @@
+# Roblox's generated API names and legacy enum values include intentional spellings.
+[files]
+extend-exclude = ["types/globalTypes.None.d.luau"]
+
+[default.extend-words]
+lod = "lod"
+unparented = "unparented"
+
+[default.extend-identifiers]
+Ri5YRxBLp5tUFERvt908GtJ83VTj97RY3vbpHJQwVxs = "Ri5YRxBLp5tUFERvt908GtJ83VTj97RY3vbpHJQwVxs"

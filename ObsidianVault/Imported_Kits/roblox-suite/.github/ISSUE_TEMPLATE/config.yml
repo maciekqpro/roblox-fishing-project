@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussions and questions
+    url: https://github.com/nonlooped/roblox-suite/discussions
+    about: Ask usage questions or propose broad ideas.
+  - name: Roblox documentation
+    url: https://create.roblox.com/docs
+    about: Cross-check current platform behavior in the primary source.
